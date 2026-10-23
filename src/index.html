@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    >
+    <title>Little Love Arcade</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="ArcadeStore.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="brand" href="#play">
+          <span class="brand-icon">♡</span>
+          <span>
+            little love
+            <span class="brand-small">ARCADE</span>
+          </span>
+        </a>
+
+        <nav aria-label="Main navigation">
+          <button class="nav active" data-page="play">The machine</button>
+          <button class="nav" data-page="collection">
+            My coupons <span id="count">0</span>
+          </button>
+        </nav>
+
+        <button
+          class="settings-button"
+          id="settings-open"
+          aria-label="Personalize your arcade"
+        >
+          ✿
+        </button>
+      </header>
+
+      <main>
+        <section id="play" class="page">
+          <div class="intro">
+            <span class="eyebrow">PLAYER 01 • READY TO PLAY</span>
+            <h1>A tiny arcade.<br> A little love<span class="pink">.</span></h1>
+            <p id="greeting">
+              For my favorite person. A little something, just for you.
+            </p>
+          </div>
+
+          <div class="game-layout">
+            <aside class="side-note">
+              <span class="eyebrow">HOW TO PLAY</span>
+              <span class="doodle">✧</span>
+              <h2>Every play<br>is a little treat.</h2>
+              <p>No coins needed.<br>Just a little curiosity.</p>
+              <span class="hand-arrow">↝</span>
+            </aside>
+
+            <div class="machine" id="machine">
+              <div class="marquee"><span>✦</span> THE LOVE MACHINE <span>✦</span></div>
+
+              <div class="glass">
+                <div class="glass-label">EVERY PLAY IS A WIN</div>
+                <div class="rail"></div>
+
+                <div class="claw" id="claw">
+                  <div class="cable"></div>
+                  <div class="claw-head"></div>
+                  <div class="finger left"></div>
+                  <div class="finger right"></div>
+                  <div class="caught capsule pink-ball">♡</div>
+                </div>
+
+                <span class="glass-spark s1">✧</span>
+                <span class="glass-spark s2">✧</span>
+
+                <div class="balls" aria-hidden="true">
+                  <img class="robot-prize" src="assets/robot.svg" alt="">
+                  <i class="capsule peach b1">♡</i>
+                  <i class="capsule lavender b2">✦</i>
+                  <i class="capsule pink-ball b3">♡</i>
+                  <i class="capsule butter b4">✿</i>
+                  <i class="capsule mint b5">♡</i>
+                  <i class="capsule pink-ball b6">✦</i>
+                  <i class="capsule lavender b7">♡</i>
+                  <i class="capsule butter b8">✧</i>
+                  <i class="capsule peach b9">♡</i>
+                </div>
+
+                <div class="floor"></div>
+              </div>
+
+              <div class="console">
+                <div class="joystick" aria-hidden="true"><i></i></div>
+                <div class="console-label">
+                  A GIFT, JUST FOR YOU <span>♡ ♡ ♡</span>
+                </div>
+                <button id="grab" class="grab">PLAY <span>♡</span></button>
+              </div>
+
+              <div class="machine-bottom">
+                <div class="prize-slot">
+                  <span>little moments, big feelings</span>
+                </div>
+                <span class="sticker">made<br>with ♡</span>
+              </div>
+
+              <div class="feet"><i></i><i></i></div>
+            </div>
+
+            <aside class="side-note right-note">
+              <span class="eyebrow">YOUR INVENTORY</span>
+              <span class="ticket-doodle">♡</span>
+              <h2>A pocketful<br>of happy.</h2>
+              <p>Collect your coupons.<br>Use them whenever<br>you need a little love.</p>
+            </aside>
+          </div>
+
+          <p class="game-status" id="status" role="status">
+            Press play. Let a little love find you.
+          </p>
+
+          <div class="how">
+            <span>01 <b>Grab a capsule</b></span>
+            <i>✦</i>
+            <span>02 <b>Find your surprise</b></span>
+            <i>✦</i>
+            <span>03 <b>Enjoy your moment</b></span>
+          </div>
+        </section>
+
+        <section id="collection" class="page" hidden>
+          <div class="intro">
+            <span class="eyebrow">LITTLE PROMISES, READY TO KEEP</span>
+            <h1>Your pocketful of happy<span class="pink">.</span></h1>
+            <p>A little time together, tucked into every ticket.</p>
+          </div>
+
+          <div class="collection-toolbar">
+            <div class="filters" aria-label="Filter coupons">
+              <button class="filter active" data-filter="ready">Ready to use</button>
+              <button class="filter" data-filter="used">Used with love</button>
+              <button class="filter" data-filter="all">All coupons</button>
+            </div>
+            <span id="collection-total"></span>
+          </div>
+
+          <div id="coupons" class="coupons"></div>
+        </section>
+      </main>
+
+      <footer>
+        <span>A tiny arcade for a very special person.</span>
+        <span>ALWAYS A WINNER ♡</span>
+      </footer>
+    </div>
+
+    <dialog id="prize-dialog">
+      <button class="dialog-close" data-close="prize-dialog" aria-label="Close">×</button>
+      <div class="prize-icon">♡</div>
+      <span class="eyebrow">LOOK WHAT LOVE PICKED FOR YOU</span>
+      <h2 id="prize-title"></h2>
+      <p id="prize-description"></p>
+      <div class="mini-ticket">ONE LITTLE MOMENT • ALL YOURS</div>
+      <button class="primary" id="view-prize">Put it in my pocket ♡</button>
+      <p class="fine">Already saved in My coupons.</p>
+    </dialog>
+
+    <dialog id="redeem-dialog">
+      <span class="eyebrow">TIME FOR SOMETHING LOVELY</span>
+      <h2>Ready to use this one?</h2>
+      <p id="redeem-name"></p>
+      <p>Show your person this ticket, then mark it used when you enjoy your reward.</p>
+      <button class="primary" id="confirm-redeem">Yes, redeem my coupon ♡</button>
+      <button class="text-button" data-close="redeem-dialog">Save it for later</button>
+    </dialog>
+
+    <dialog id="settings-dialog">
+      <button class="dialog-close" data-close="settings-dialog" aria-label="Close">×</button>
+      <span class="eyebrow">MAKE IT YOURS</span>
+      <h2>A personal little arcade.</h2>
+      <form id="settings-form">
+        <label>
+          Your greeting
+          <input id="greeting-input" maxlength="150" required>
+        </label>
+        <label>
+          Rewards <span class="fine">One per line: title | little description</span>
+          <textarea id="rewards-input" rows="7" required maxlength="5000"></textarea>
+        </label>
+        <p class="fine">Every reward has an equal chance. Your existing coupons stay the same.</p>
+        <button class="primary" type="submit">Save a little love</button>
+        <p id="settings-error" role="alert"></p>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
