@@ -1082,27 +1082,44 @@ dialog p {
 
 .coupon.used {
   opacity: .8;
-  background: #b9bddc;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  cursor: pointer;
 }
 
-.coupon.used:hover {
+.coupon.used:is(:hover, .ripped) {
   z-index: 2;
-  overflow: visible;
+  box-shadow: none;
+}
+
+.coupon.used .coupon-main {
+  padding: 20px 20px 12px;
+  border: 3px solid var(--outline);
+  border-bottom: 2px dotted #7e7aa2;
+  background: #b9bddc;
+  box-shadow: 4px 0 #7c85b6;
 }
 
 .coupon.used .coupon-bottom {
   z-index: 4;
+  margin: 0;
+  border: 3px solid var(--outline);
+  border-top: 0;
   background: #b9bddc;
+  box-shadow: 4px 4px #7c85b6;
   transition: transform 180ms steps(5, end), box-shadow 180ms steps(5, end);
 }
 
-.coupon.used:hover .coupon-bottom {
-  transform: translateY(10px) rotate(.5deg);
-  box-shadow: 0 4px 0 #7c85b6;
+.coupon.used:is(:hover, .ripped) .coupon-bottom {
+  transform: translateY(14px) rotate(.5deg);
+  box-shadow: 4px 4px #7c85b6;
 }
 
-.coupon.used .coupon-bottom {
-  border-top-color: transparent;
+.coupon.used:is(:hover, .ripped) .coupon-main {
+  clip-path: polygon(0 0, 100% 0, 100% 98%, 95% 100%, 90% 98%, 85% 100%, 80% 98%, 75% 100%, 70% 98%, 65% 100%, 60% 98%, 55% 100%, 50% 98%, 45% 100%, 40% 98%, 35% 100%, 30% 98%, 25% 100%, 20% 98%, 15% 100%, 10% 98%, 5% 100%, 0 98%);
 }
 
 .coupon.used .coupon-bottom::before,
@@ -1181,6 +1198,46 @@ dialog p {
   font-size: 0;
   background: url('assets/heart.svg') center / 48px no-repeat;
   image-rendering: pixelated;
+}
+
+.timer-panel {
+  width: min(520px, 100%);
+  margin: 42px auto;
+  padding: 30px 24px;
+  border: 3px solid var(--outline);
+  background: #d6d9f2;
+  box-shadow: 6px 6px 0 #727fb6;
+  text-align: center;
+}
+
+.timer-panel h1 {
+  margin: 12px 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.timer-panel > p:not(.timer-message) {
+  color: #50577c;
+}
+
+.countdown {
+  margin: 24px 0 16px;
+  padding: 20px 12px;
+  border: 3px solid var(--outline);
+  background: #343b61;
+  box-shadow: inset 0 0 0 3px #58628e, 4px 4px #8b91ba;
+  color: #f8dfa7;
+  font: clamp(24px, 8vw, 40px)/1.4 Arcade, monospace;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 3px 3px #202744;
+}
+
+.timer-message {
+  min-height: 24px;
+  margin: 12px 0 20px;
+  color: #47517b;
+  font: 8px/1.8 Arcade, monospace;
 }
 
 label {

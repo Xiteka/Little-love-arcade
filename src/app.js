@@ -5,7 +5,9 @@ let state;
 let busy = false;
 let filter = 'ready';
 let pendingId = null;
+let activeTimerId = null;
 let toastTimer;
+let timerInterval = null;
 
 function toast(message) {
   $('#toast').textContent = message;
@@ -18,6 +20,7 @@ function toast(message) {
 
 try {
   state = Store.read(localStorage);
+  activeTimerId = state.activeTimerId || null;
 } catch (error) {
   state = null;
   $('#grab').disabled = true;
@@ -34,12 +37,15 @@ function commit(next) {
 function refresh() {
   if (!state) return;
 
+  activeTimerId = state.activeTimerId || null;
   $('#count').textContent = state.coupons.filter(coupon => !coupon.usedAt).length;
   renderRecentCoupons();
   renderCoupons();
 }
 
 function navigate(page) {
+  if (page === 'timer') showActiveTimer();
+
   document.querySelectorAll('.page').forEach(element => {
     element.hidden = element.id !== page;
   });
@@ -202,12 +208,14 @@ function renderCoupons() {
 
   coupons.forEach(coupon => {
     const card = element('article', `coupon${coupon.usedAt ? ' used' : ''}`);
-    card.append(
+    const content = coupon.usedAt ? element('div', 'coupon-main') : card;
+    content.append(
       element('div', 'coupon-top', 'LITTLE LOVE COUPON  ✦'),
       element('span', 'coupon-icon', '♡'),
       element('h2', '', coupon.title),
       element('p', '', coupon.description)
     );
+    if (coupon.usedAt) card.append(content);
 
     const bottom = element('div', 'coupon-bottom');
     const date = new Date(coupon.usedAt || coupon.createdAt).toLocaleDateString(
@@ -218,10 +226,22 @@ function renderCoupons() {
     bottom.append(element('span', '', `${dateLabel} ${date}`));
 
     if (coupon.usedAt) {
-      const rip = element('span', 'coupon-rip');
-      rip.setAttribute('aria-hidden', 'true');
-      card.append(rip);
       card.append(element('span', 'used-stamp', 'USED'));
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `${coupon.title}, used coupon. Click to open the tear.`);
+      card.setAttribute('aria-pressed', 'false');
+      const toggleTear = () => {
+        const open = card.classList.toggle('ripped');
+        card.setAttribute('aria-pressed', String(open));
+      };
+      card.addEventListener('click', toggleTear);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleTear();
+        }
+      });
       bottom.append(element('span', '', 'With love ♡'));
     } else {
       const redeemButton = element('button', 'redeem-button', 'Redeem ↗');
@@ -247,12 +267,90 @@ document.querySelectorAll('[data-filter]').forEach(button => {
 
 $('#confirm-redeem').addEventListener('click', () => {
   try {
-    commit(Store.redeem(state, pendingId, new Date().toISOString()));
+    const coupon = state.coupons.find(item => item.id === pendingId);
+    const durationMs = coupon ? readCouponDuration(`${coupon.title} ${coupon.description}`) : null;
+    const now = new Date();
+    const timerEndsAt = durationMs ? new Date(now.getTime() + durationMs).toISOString() : null;
+    let redeemed = Store.redeem(state, pendingId, now.toISOString());
+    redeemed = {
+      ...redeemed,
+      activeTimerId: pendingId,
+      coupons: redeemed.coupons.map(item =>
+        item.id === pendingId ? { ...item, timerEndsAt } : item
+      )
+    };
+    activeTimerId = pendingId;
+    commit(redeemed);
     $('#redeem-dialog').close();
-    toast('Redeemed with love. Enjoy your little moment ♡');
+    navigate('timer');
   } catch (error) {
     toast(`Could not redeem: ${error.message}`);
   }
+});
+
+function readCouponDuration(text) {
+  const units = { s: 1000, sec: 1000, second: 1000, seconds: 1000,
+    m: 60_000, min: 60_000, mins: 60_000, minute: 60_000, minutes: 60_000,
+    h: 3_600_000, hr: 3_600_000, hrs: 3_600_000, hour: 3_600_000, hours: 3_600_000 };
+  const matches = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)\b/gi)];
+  if (!matches.length) return null;
+
+  return Math.round(matches.reduce((total, match) => {
+    return total + Number(match[1]) * units[match[2].toLowerCase()];
+  }, 0));
+}
+
+function startCountdown(timerEndsAt) {
+  clearInterval(timerInterval);
+  const display = $('#countdown');
+  const message = $('#timer-message');
+  if (!timerEndsAt) {
+    display.textContent = '--:--';
+    message.textContent = 'Add a time to this coupon, like “10 minutes,” to start a countdown.';
+    return;
+  }
+
+  const tick = () => {
+    const secondsLeft = Math.max(0, Math.ceil((Date.parse(timerEndsAt) - Date.now()) / 1000));
+    const hours = Math.floor(secondsLeft / 3600);
+    const minutes = Math.floor((secondsLeft % 3600) / 60);
+    const seconds = secondsLeft % 60;
+    display.textContent = hours > 0
+      ? `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+      : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+    if (secondsLeft === 0) {
+      message.textContent = 'Your little moment is complete. Hope it felt lovely ♡';
+      clearInterval(timerInterval);
+      timerInterval = null;
+    } else {
+      message.textContent = 'Time for a little moment together ♡';
+    }
+  };
+
+  tick();
+  timerInterval = setInterval(tick, 250);
+}
+
+function showActiveTimer() {
+  const coupon = state?.coupons.find(item => item.id === activeTimerId);
+
+  if (!coupon) {
+    $('#timer-title').textContent = 'A little moment';
+    $('#timer-description').textContent = 'Redeem a coupon with a time on it to start your countdown. You can come back to this page whenever you like.';
+    startCountdown(null);
+    return;
+  }
+
+  $('#timer-title').textContent = coupon.title;
+  $('#timer-description').textContent = coupon.description;
+  startCountdown(coupon.timerEndsAt || null);
+}
+
+$('#timer-done').addEventListener('click', () => {
+  filter = 'used';
+  navigate('collection');
+  renderCoupons();
 });
 
 $('#settings-open').addEventListener('click', () => {
