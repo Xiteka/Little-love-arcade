@@ -4,6 +4,7 @@ module.exports = {
   packagerConfig: {
     name: 'Little Love Arcade',
     executableName: 'Little Love Arcade',
+    icon: path.join(__dirname, 'build/icon'),
     appBundleId: 'com.littlelovearcade.desktop',
     appCategoryType: 'public.app-category.games',
     asar: true,

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
@@ -41,23 +41,7 @@
 
       <main>
         <section id="play" class="page">
-          <div class="intro">
-            <span class="eyebrow">PLAYER 01 • READY TO PLAY</span>
-            <h1>A tiny arcade.<br> A little love<span class="pink">.</span></h1>
-            <p id="greeting">
-              For my favorite person. A little something, just for you.
-            </p>
-          </div>
-
           <div class="game-layout">
-            <aside class="side-note">
-              <span class="eyebrow">HOW TO PLAY</span>
-              <span class="doodle">✧</span>
-              <h2>Every play<br>is a little treat.</h2>
-              <p>No coins needed.<br>Just a little curiosity.</p>
-              <span class="hand-arrow">↝</span>
-            </aside>
-
             <div class="machine" id="machine">
               <div class="marquee"><span>✦</span> THE LOVE MACHINE <span>✦</span></div>
 
@@ -77,7 +61,7 @@
                 <span class="glass-spark s2">✧</span>
 
                 <div class="balls" aria-hidden="true">
-                  <img class="robot-prize" src="assets/robot.svg" alt="">
+                  <img class="snorlax-prize" src="assets/snorlax.svg" alt="">
                   <i class="capsule peach b1">♡</i>
                   <i class="capsule lavender b2">✦</i>
                   <i class="capsule pink-ball b3">♡</i>
@@ -101,34 +85,24 @@
               </div>
 
               <div class="machine-bottom">
-                <div class="prize-slot">
-                  <span>little moments, big feelings</span>
-                </div>
-                <span class="sticker">made<br>with ♡</span>
+                <span class="heart-charm" aria-hidden="true"></span>
+                <span class="coin-slot" role="img" aria-label="Coin slot"></span>
               </div>
 
+              <span class="ground-line" aria-hidden="true"></span>
               <div class="feet"><i></i><i></i></div>
             </div>
 
-            <aside class="side-note right-note">
-              <span class="eyebrow">YOUR INVENTORY</span>
-              <span class="ticket-doodle">♡</span>
-              <h2>A pocketful<br>of happy.</h2>
-              <p>Collect your coupons.<br>Use them whenever<br>you need a little love.</p>
+            <aside class="recent-panel" aria-labelledby="recent-title">
+              <span class="eyebrow">YOUR LATEST WINS</span>
+              <h2 id="recent-title">Recent coupons</h2>
+              <div id="recent-coupons" class="recent-coupons" aria-live="polite"></div>
+              <button class="recent-link" id="recent-view-all">See all coupons ↗</button>
             </aside>
           </div>
 
-          <p class="game-status" id="status" role="status">
-            Press play. Let a little love find you.
-          </p>
+          <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
 
-          <div class="how">
-            <span>01 <b>Grab a capsule</b></span>
-            <i>✦</i>
-            <span>02 <b>Find your surprise</b></span>
-            <i>✦</i>
-            <span>03 <b>Enjoy your moment</b></span>
-          </div>
         </section>
 
         <section id="collection" class="page" hidden>
@@ -182,10 +156,6 @@
       <span class="eyebrow">MAKE IT YOURS</span>
       <h2>A personal little arcade.</h2>
       <form id="settings-form">
-        <label>
-          Your greeting
-          <input id="greeting-input" maxlength="150" required>
-        </label>
         <label>
           Rewards <span class="fine">One per line: title | little description</span>
           <textarea id="rewards-input" rows="7" required maxlength="5000"></textarea>

@@ -34,8 +34,8 @@ function commit(next) {
 function refresh() {
   if (!state) return;
 
-  $('#greeting').textContent = state.greeting;
   $('#count').textContent = state.coupons.filter(coupon => !coupon.usedAt).length;
+  renderRecentCoupons();
   renderCoupons();
 }
 
@@ -64,6 +64,8 @@ $('.brand').addEventListener('click', event => {
   event.preventDefault();
   navigate('play');
 });
+
+$('#recent-view-all').addEventListener('click', () => navigate('collection'));
 
 document.querySelectorAll('[data-close]').forEach(button => {
   button.addEventListener('click', () => {
@@ -128,6 +130,36 @@ function element(tag, className, text) {
   return newElement;
 }
 
+function renderRecentCoupons() {
+  const container = $('#recent-coupons');
+  container.replaceChildren();
+
+  const recentCoupons = state.coupons.slice(0, 8);
+  if (!recentCoupons.length) {
+    container.append(element('p', 'recent-empty', 'Play to collect your first coupon.'));
+    return;
+  }
+
+  recentCoupons.forEach(coupon => {
+    const card = element('article', 'recent-coupon');
+    const details = element('div', 'recent-coupon-details');
+    const date = new Date(coupon.createdAt).toLocaleDateString(
+      undefined,
+      { month: 'short', day: 'numeric' }
+    );
+
+    details.append(
+      element('h3', '', coupon.title),
+      element('span', '', `Collected ${date}`)
+    );
+    card.append(
+      details,
+      element('span', `recent-status${coupon.usedAt ? ' used' : ''}`, coupon.usedAt ? 'USED' : 'READY')
+    );
+    container.append(card);
+  });
+}
+
 function renderCoupons() {
   const container = $('#coupons');
   container.replaceChildren();
@@ -186,6 +218,9 @@ function renderCoupons() {
     bottom.append(element('span', '', `${dateLabel} ${date}`));
 
     if (coupon.usedAt) {
+      const rip = element('span', 'coupon-rip');
+      rip.setAttribute('aria-hidden', 'true');
+      card.append(rip);
       card.append(element('span', 'used-stamp', 'USED'));
       bottom.append(element('span', '', 'With love ♡'));
     } else {
@@ -221,7 +256,6 @@ $('#confirm-redeem').addEventListener('click', () => {
 });
 
 $('#settings-open').addEventListener('click', () => {
-  $('#greeting-input').value = state.greeting;
   $('#rewards-input').value = state.rewards
     .map(reward => `${reward.title} | ${reward.description}`)
     .join('\n');
@@ -242,18 +276,16 @@ $('#settings-form').addEventListener('submit', event => {
         description: description.join('|').trim() || 'A little moment, just for you.'
       };
     });
-  const greeting = $('#greeting-input').value.trim();
-
   const hasInvalidReward = rewards.some(reward => {
     return !reward.title || reward.title.length > 90;
   });
-  if (!greeting || !rewards.length || hasInvalidReward || rewards.length > 40) {
-    $('#settings-error').textContent = 'Add a greeting and 1–40 rewards, each with a title up to 90 characters.';
+  if (!rewards.length || hasInvalidReward || rewards.length > 40) {
+    $('#settings-error').textContent = 'Add 1–40 rewards, each with a title up to 90 characters.';
     return;
   }
 
   try {
-    commit({ ...state, greeting, rewards });
+    commit({ ...state, rewards });
     $('#settings-dialog').close();
     toast('Your little arcade, personalized ♡');
   } catch {

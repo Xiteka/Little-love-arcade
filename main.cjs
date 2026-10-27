@@ -16,10 +16,10 @@ let mainWindow;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1120,
-    height: 850,
-    minWidth: 740,
-    minHeight: 650,
+    width: 400,
+    height: 720,
+    minWidth: 380,
+    minHeight: 700,
     backgroundColor: '#a5a9d9',
     title: 'Little Love Arcade',
     show: false,

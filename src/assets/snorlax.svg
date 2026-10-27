@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40" shape-rendering="crispEdges">
+  <!-- Dark pixel outline and little pointed ears -->
+  <path fill="#263653" d="M8 2h4v2h8V2h4v3h3v5h2v8h2v8h-2v6h-3v3h-5v2h-5v-2h-4v2H7v-2H3v-3H1v-7H0v-7h2v-7h2V8h2V5h2z"/>
+  <!-- Blue-green body, ears, arms and feet -->
+  <path fill="#5f9da5" d="M10 4h3v3h6V4h3v4h3v5h2v7h2v5h-2v6h-4v2h-4v-2h-3v-3h-2v3h-3v2H8v-2H4v-3H2v-6h2v-6h2v-6h2V8h2z"/>
+  <path fill="#477d8b" d="M9 4h3v4H9zM20 4h3v4h-3zM4 19h4v8H4zM24 19h4v8h-4zM8 31h5v3H8zM19 31h5v3h-5z"/>
+  <!-- Face -->
+  <path fill="#f0dfb7" d="M10 8h12v2h2v5h-2v2H10v-2H8v-5h2z"/>
+  <path fill="#263653" d="M12 11h2v3h-2zM19 11h2v3h-2zM14 16h5v1h-5z"/>
+  <path fill="#fff0cd" d="M10 9h3v1h-3zM20 9h2v1h-2z"/>
+  <!-- Cream belly -->
+  <path fill="#f0dfb7" d="M11 19h10v2h3v3h2v4h-2v2h-3v2H11v-2H8v-2H6v-4h2v-3h3z"/>
+  <path fill="#d8c69e" d="M9 27h2v2h3v2h-3v-1H9zM21 30h3v-2h2v2h-3v2h-2z"/>
+  <!-- Small arm and cheek highlights -->
+  <path fill="#8bc0bd" d="M4 20h2v4H4zM26 20h2v4h-2z"/>
+</svg>

@@ -23,6 +23,7 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
   color: var(--ink);
   background-color: var(--lavender);
   background-image: repeating-linear-gradient(0deg, #ffffff08 0 2px, transparent 2px 4px);
@@ -62,8 +63,15 @@ button:hover {
 
 .shell {
   max-width: 1120px;
+  min-height: 100vh;
   margin: auto;
   padding: 0 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
 }
 
 header {
@@ -148,7 +156,7 @@ nav {
 
 .intro {
   text-align: center;
-  margin: 24px 0 20px;
+  margin: 18px 0 14px;
 }
 
 .eyebrow {
@@ -159,7 +167,7 @@ nav {
 }
 
 h1 {
-  font: 24px/1.6 Arcade, monospace;
+  font: 20px/1.5 Arcade, monospace;
   letter-spacing: -1px;
   margin: 10px 0 8px;
   text-shadow: 2px 2px 0 #d9cde8;
@@ -187,80 +195,134 @@ h1 br::after {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 52px;
+  gap: 32px;
 }
 
-.side-note {
-  width: 168px;
+.recent-panel {
+  position: relative;
+  width: 214px;
   flex-shrink: 0;
-  text-align: left;
+  padding: 16px 14px;
+  border: 2px solid var(--outline);
+  background: #d6d9f2;
+  box-shadow: 4px 4px 0 #727fb6;
 }
 
-.side-note .eyebrow {
-  font-size: 8px;
-  letter-spacing: 0;
-  padding-bottom: 10px;
+.recent-panel > .eyebrow {
+  display: block;
+  padding-bottom: 8px;
   border-bottom: 2px solid #818bbe;
 }
 
-.side-note h2 {
-  font: 16px/1.8 Arcade, monospace;
-  margin: 12px 0;
+.recent-panel h2 {
+  font: 10px/1.7 Arcade, monospace;
+  margin: 10px 0 8px;
 }
 
-.side-note p {
-  font-size: 13px;
-  line-height: 1.9;
-  color: #454e78;
+.recent-coupons {
+  display: grid;
+  gap: 8px;
+  max-height: 210px;
+  padding: 3px 7px 7px 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #858db7 #c6cbe5;
 }
 
-.doodle {
-  display: block;
-  font: 32px/1.5 Arcade, monospace;
-  color: #fae0af;
-  text-shadow: 2px 2px var(--outline);
-  margin-top: 8px;
+.recent-coupon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 42px;
+  padding: 7px;
+  border: 1px solid #818bbe;
+  border-left: 4px solid #e9b6d9;
+  background: #fff6df;
+  box-shadow: 2px 2px 0 #8e96bd;
+  scroll-snap-align: start;
+  animation: coupon-card-in 260ms ease-out both;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
-.hand-arrow {
-  display: block;
-  font: 40px/1 monospace;
-  color: #505e91;
-  margin-left: 64px;
+.recent-coupon:nth-child(2) {
+  border-left-color: #c2e0b8;
+  animation-delay: 45ms;
 }
 
-.right-note {
-  text-align: right;
+.recent-coupon:nth-child(3) {
+  border-left-color: #b9c5ed;
+  animation-delay: 90ms;
 }
 
-.ticket-doodle {
-  display: block;
-  width: 64px;
-  height: 48px;
-  background: #e9bfdc url('assets/heart.svg') center / 24px no-repeat;
-  image-rendering: pixelated;
-  font-size: 0;
-  border: 3px solid var(--outline);
-  box-shadow: 4px 4px 0 #8189b8;
-  margin: 20px 0 16px auto;
-  position: relative;
+.recent-coupon:nth-child(4) {
+  animation-delay: 135ms;
 }
 
-.ticket-doodle::before, .ticket-doodle::after {
-  content: '';
-  width: 4px;
-  height: 8px;
-  background: var(--lavender);
-  position: absolute;
-  top: 17px;
+.recent-coupon:nth-child(5) {
+  border-left-color: #c2e0b8;
+  animation-delay: 180ms;
 }
 
-.ticket-doodle::before {
-  left: -3px;
+.recent-coupon:nth-child(6) {
+  border-left-color: #b9c5ed;
+  animation-delay: 225ms;
 }
 
-.ticket-doodle::after {
-  right: -3px;
+.recent-coupon:hover {
+  transform: translateX(2px);
+  box-shadow: 3px 3px 0 #8e96bd;
+}
+
+@keyframes coupon-card-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.recent-coupon-details {
+  min-width: 0;
+}
+
+.recent-coupon h3 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: 8px/1.45 Arcade, monospace;
+}
+
+.recent-coupon-details > span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.recent-status {
+  flex-shrink: 0;
+  padding: 2px 3px;
+  border: 1px solid var(--outline);
+  background: #c2e0b8;
+  font: 5px/1.5 Arcade, monospace;
+}
+
+.recent-status.used {
+  background: #e9b6d9;
+}
+
+.recent-empty {
+  margin: 0;
+  padding: 7px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.recent-link {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  border: 2px solid var(--outline);
+  background: #f8dfa7;
+  box-shadow: 2px 2px 0 #727fb6;
+  font: 7px/1.6 Arcade, monospace;
 }
 
 .machine {
@@ -445,12 +507,13 @@ h1 br::after {
   height: 136px;
 }
 
-.robot-prize {
+.snorlax-prize {
   position: absolute;
+  z-index: 1;
   width: 56px;
   height: 72px;
   image-rendering: pixelated;
-  bottom: 64px;
+  bottom: 50px;
   left: 172px;
 }
 
@@ -616,48 +679,43 @@ h1 br::after {
 }
 
 .machine-bottom {
-  height: 60px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding-top: 8px;
+  gap: 16px;
+  padding-top: 4px;
 }
 
-.prize-slot {
-  position: relative;
-  width: 184px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  background: #596895;
-  border: 4px solid var(--outline);
-  color: #e5d4ec;
-  box-shadow: inset 0 4px #444d78, 2px 2px #bfbedf;
-  font: 6px/1.6 Arcade, monospace;
-  text-align: center;
-}
-
-.prize-slot::before {
-  content: '';
-  position: absolute;
-  bottom: 4px;
-  left: 8px;
-  width: 12px;
-  height: 2px;
-  background: #a4b5d8;
-}
-
-.sticker {
-  width: 40px;
-  height: 36px;
-  display: grid;
-  align-content: center;
-  text-align: center;
-  background: #d6b9da;
+.heart-charm {
+  width: 30px;
+  height: 30px;
+  display: block;
+  background: #e9bfdc url('assets/heart.svg') center / 18px no-repeat;
   border: 2px solid var(--outline);
+  border-radius: 5px;
   box-shadow: 2px 2px #6973a8;
-  font: 6px/1.7 Arcade, monospace;
+  image-rendering: pixelated;
+  transform: rotate(-8deg);
+}
+
+.coin-slot {
+  width: 42px;
+  height: 8px;
+  display: block;
+  border: 2px solid #343b61;
+  border-radius: 5px;
+  background: #252b49;
+  box-shadow: inset 0 1px #171d38, 1px 1px #c4c5e4;
+}
+
+.coin-slot::after {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 1px;
+  margin: 1px auto;
+  background: #a9b3d9;
 }
 
 .feet {
@@ -667,6 +725,18 @@ h1 br::after {
   bottom: -16px;
   display: flex;
   justify-content: space-between;
+  z-index: 1;
+}
+
+.ground-line {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  width: min(1120px, calc(100vw - 32px));
+  height: 2px;
+  background: #434b74;
+  box-shadow: 0 2px #c3c6e8;
+  transform: translateX(-50%);
 }
 
 .feet i {
@@ -675,37 +745,22 @@ h1 br::after {
   background: #434e7b;
 }
 
-.game-status {
-  text-align: center;
-  margin: 30px 0 18px;
-  color: #404b78;
-  font: 8px/1.7 Arcade, monospace;
-}
-
-.how {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  font: 8px/1.5 Arcade, monospace;
-  color: #454f7d;
-}
-
-.how b {
-  font: 12px/1.5 'Courier New', monospace;
-  margin-left: 4px;
-}
-
-.how i {
-  font-style: normal;
-  color: #f7dcb5;
-  text-shadow: 1px 1px #505b87;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 footer {
   min-height: 42px;
-  border-top: 2px solid #7c86b7;
-  margin-top: 20px;
+  border-top: 0;
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -918,6 +973,37 @@ dialog p {
   border: 3px solid var(--outline);
   box-shadow: 4px 4px #7c85b6;
   overflow: hidden;
+  animation: coupon-pop-in 360ms steps(5, end) both;
+  transition: transform 120ms steps(4, end), box-shadow 120ms steps(4, end);
+}
+
+.coupon:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.coupon:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.coupon:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 8px 8px #7c85b6;
+}
+
+@keyframes coupon-pop-in {
+  0% { opacity: 0; transform: translateY(10px) scale(.96); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pixel-heart-pop {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  70% { transform: scale(.94); }
+}
+
+.coupon:hover .coupon-icon {
+  animation: pixel-heart-pop 260ms steps(4, end);
 }
 
 .coupon:nth-child(3n+2) {
@@ -963,7 +1049,7 @@ dialog p {
   align-items: center;
   margin: 20px -20px 0;
   padding: 16px 20px;
-  border-top: 2px dashed #7e7aa2;
+  border-top: 2px dotted #7e7aa2;
   font-size: 10px;
   position: relative;
 }
@@ -997,6 +1083,63 @@ dialog p {
 .coupon.used {
   opacity: .8;
   background: #b9bddc;
+}
+
+.coupon.used:hover {
+  z-index: 2;
+  overflow: visible;
+}
+
+.coupon.used .coupon-bottom {
+  z-index: 4;
+  background: #b9bddc;
+  transition: transform 180ms steps(5, end), box-shadow 180ms steps(5, end);
+}
+
+.coupon.used:hover .coupon-bottom {
+  transform: translateY(10px) rotate(.5deg);
+  box-shadow: 0 4px 0 #7c85b6;
+}
+
+.coupon.used .coupon-bottom {
+  border-top-color: transparent;
+}
+
+.coupon.used .coupon-bottom::before,
+.coupon.used .coupon-bottom::after {
+  display: none;
+}
+
+.coupon-rip {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 51px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #646d98 0 2px, transparent 2px 6px);
+  transition: bottom 180ms steps(5, end), height 180ms steps(5, end);
+}
+
+.coupon.used:hover .coupon-rip {
+  bottom: 46px;
+  height: 12px;
+  background: var(--light);
+  filter: drop-shadow(0 1px #646d98);
+  clip-path: polygon(
+    0 28%, 5% 55%, 10% 22%, 15% 67%, 20% 31%, 25% 62%, 30% 24%,
+    36% 70%, 42% 28%, 48% 65%, 54% 24%, 60% 69%, 66% 30%, 72% 64%,
+    78% 23%, 84% 68%, 90% 30%, 95% 62%, 100% 27%, 100% 72%, 95% 50%,
+    90% 86%, 84% 49%, 78% 84%, 72% 48%, 66% 85%, 60% 49%, 54% 84%,
+    48% 48%, 42% 85%, 36% 48%, 30% 84%, 25% 48%, 20% 83%, 15% 49%,
+    10% 84%, 5% 48%, 0 72%
+  );
+  animation: rip-open 180ms steps(5, end) both;
+}
+
+@keyframes rip-open {
+  from { transform: scaleX(.85); }
+  to { transform: scaleX(1); }
 }
 
 .used-stamp {
@@ -1085,16 +1228,7 @@ input, textarea {
 
 @media(max-width:1000px) {
   .game-layout {
-    gap: 28px;
-  }
-  .side-note {
-    width: 140px;
-  }
-  .side-note h2 {
-    font-size: 12px;
-  }
-  .side-note .eyebrow {
-    font-size: 6px;
+    gap: 20px;
   }
   .shell {
     padding: 0 24px;
@@ -1105,14 +1239,18 @@ input, textarea {
 }
 
 @media(max-width:800px) {
-  .side-note {
+  .game-layout {
+    flex-direction: column;
+    gap: 0;
+  }
+  .recent-panel {
     display: none;
   }
   .brand {
     font-size: 12px;
   }
   h1 {
-    font-size: 20px;
+    font-size: 16px;
   }
   .nav {
     padding: 10px 8px;
@@ -1147,10 +1285,10 @@ input, textarea {
     background-size: 24px;
   }
   .intro {
-    margin: 24px 0;
+    margin: 10px 0 8px;
   }
   h1 {
-    font-size: 16px;
+    font-size: 13px;
   }
   h1 br {
     display: initial;
@@ -1163,16 +1301,6 @@ input, textarea {
   }
   .marquee {
     font-size: 8px;
-  }
-  .how {
-    gap: 8px;
-    flex-direction: column;
-  }
-  .how i {
-    display: none;
-  }
-  .game-status {
-    font-size: 6px;
   }
   .coupons {
     grid-template-columns: 1fr;
@@ -1198,17 +1326,52 @@ input, textarea {
   }
 }
 
+@media(min-width:1101px) and (min-height:800px) {
+  .shell {
+    padding-top: max(28px, env(safe-area-inset-top, 0px));
+  }
+  header {
+    height: 88px;
+  }
+  #play {
+    padding-top: 24px;
+  }
+  .game-layout {
+    position: relative;
+    min-height: min(68vh, 720px);
+  }
+  .machine {
+    margin-top: 36px;
+  }
+  .recent-panel {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-35%);
+  }
+}
+
 @media(prefers-reduced-motion:reduce) {
   .drawing .claw, .drawing .cable, .drawing .caught, .drawing .finger {
     animation-duration: .01ms !important;
   }
+  .coupon, .coupon-rip {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+  }
+  .coupon.used .coupon-bottom {
+    transition-duration: .01ms !important;
+  }
+  .coupon:hover .coupon-icon {
+    animation: none !important;
+  }
+  .recent-coupon {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+  }
   * {
     scroll-behavior: auto !important;
-  }
-}
-
-@media(min-width:1001px) {
-  .side-note h2 {
-    font-size: 14px;
   }
 }
