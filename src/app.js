@@ -208,14 +208,14 @@ function renderCoupons() {
 
   coupons.forEach(coupon => {
     const card = element('article', `coupon${coupon.usedAt ? ' used' : ''}`);
-    const content = coupon.usedAt ? element('div', 'coupon-main') : card;
+    const content = element('div', 'coupon-main');
     content.append(
       element('div', 'coupon-top', 'LITTLE LOVE COUPON  ✦'),
       element('span', 'coupon-icon', '♡'),
       element('h2', '', coupon.title),
       element('p', '', coupon.description)
     );
-    if (coupon.usedAt) card.append(content);
+    card.append(content);
 
     const bottom = element('div', 'coupon-bottom');
     const date = new Date(coupon.usedAt || coupon.createdAt).toLocaleDateString(
@@ -229,7 +229,7 @@ function renderCoupons() {
       card.append(element('span', 'used-stamp', 'USED'));
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `${coupon.title}, used coupon. Click to open the tear.`);
+      card.setAttribute('aria-label', `${coupon.title}, used coupon. Click to tear off the barcode stub.`);
       card.setAttribute('aria-pressed', 'false');
       const toggleTear = () => {
         const open = card.classList.toggle('ripped');
@@ -253,7 +253,11 @@ function renderCoupons() {
       bottom.append(redeemButton);
     }
 
-    card.append(bottom);
+    content.append(bottom);
+    const stub = element('div', 'coupon-stub');
+    stub.setAttribute('aria-hidden', 'true');
+    stub.append(element('span', 'coupon-barcode'));
+    card.append(stub);
     container.append(card);
   });
 }
@@ -344,7 +348,7 @@ function startCountdown(coupon) {
 
   if (!coupon) {
     display.textContent = '--:--';
-    message.textContent = 'Add a time to this coupon, like “10 minutes,” to start a countdown.';
+    message.textContent = '';
     updateTimerButton(null, null);
     return;
   }
@@ -354,7 +358,7 @@ function startCountdown(coupon) {
     const remainingMs = timerRemainingMs(currentCoupon);
     if (remainingMs === null) {
       display.textContent = '--:--';
-      message.textContent = 'This coupon has no time set. Add a time such as “10 minutes” to its reward.';
+      message.textContent = '';
       updateTimerButton(currentCoupon, null);
       return;
     }
@@ -399,11 +403,12 @@ function startCountdown(coupon) {
 }
 
 function showActiveTimer() {
-  const coupon = state?.coupons.find(item => item.id === activeTimerId);
+  const coupon = state?.coupons.find(item => item.id === activeTimerId)
+    || state?.coupons.find(item => item.usedAt);
 
   if (!coupon) {
-    $('#timer-title').textContent = 'A little moment';
-    $('#timer-description').textContent = 'Redeem a coupon with a time on it to start your countdown. You can come back to this page whenever you like.';
+    $('#timer-title').textContent = '';
+    $('#timer-description').textContent = '';
     startCountdown(null);
     return;
   }

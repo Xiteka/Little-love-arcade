@@ -114,10 +114,16 @@
             <div class="countdown" id="countdown" role="timer" aria-live="off">00:00</div>
             <p class="timer-message" id="timer-message" role="status" aria-live="polite"></p>
             <div class="timer-controls">
-              <button class="primary" id="timer-start" disabled>Start</button>
-              <button class="primary" id="timer-pause" disabled>Pause</button>
+              <button class="pixel-button" id="timer-start" disabled>
+                <span class="pixel-button-icon play-icon" aria-hidden="true"></span>Start
+              </button>
+              <button class="pixel-button" id="timer-pause" disabled>
+                <span class="pixel-button-icon pause-icon" aria-hidden="true"></span>Pause
+              </button>
             </div>
-            <button class="primary" id="timer-done">Back to my coupons ♡</button>
+            <button class="pixel-button timer-return" id="timer-done">
+              Back to my coupons
+            </button>
           </div>
         </section>
 
