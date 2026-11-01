@@ -25,7 +25,7 @@
 
         <nav aria-label="Main navigation">
           <button class="nav active" data-page="play">The machine</button>
-          <button class="nav" data-page="timer">Now</button>
+          <button class="nav" data-page="timer">Time</button>
           <button class="nav" data-page="collection">
             My coupons <span id="count">0</span>
           </button>
@@ -108,11 +108,15 @@
 
         <section id="timer" class="page" hidden>
           <div class="timer-panel">
-            <span class="eyebrow">NOW · YOUR LITTLE MOMENT</span>
+            <span class="eyebrow">TIME · YOUR LITTLE MOMENT</span>
             <h1 id="timer-title"></h1>
             <p id="timer-description"></p>
             <div class="countdown" id="countdown" role="timer" aria-live="off">00:00</div>
             <p class="timer-message" id="timer-message" role="status" aria-live="polite"></p>
+            <div class="timer-controls">
+              <button class="primary" id="timer-start" disabled>Start</button>
+              <button class="primary" id="timer-pause" disabled>Pause</button>
+            </div>
             <button class="primary" id="timer-done">Back to my coupons ♡</button>
           </div>
         </section>

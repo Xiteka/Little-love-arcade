@@ -270,13 +270,18 @@ $('#confirm-redeem').addEventListener('click', () => {
     const coupon = state.coupons.find(item => item.id === pendingId);
     const durationMs = coupon ? readCouponDuration(`${coupon.title} ${coupon.description}`) : null;
     const now = new Date();
-    const timerEndsAt = durationMs ? new Date(now.getTime() + durationMs).toISOString() : null;
     let redeemed = Store.redeem(state, pendingId, now.toISOString());
     redeemed = {
       ...redeemed,
       activeTimerId: pendingId,
       coupons: redeemed.coupons.map(item =>
-        item.id === pendingId ? { ...item, timerEndsAt } : item
+        item.id === pendingId ? {
+          ...item,
+          timerRemainingMs: durationMs,
+          timerRunning: false,
+          timerStartedAt: null,
+          timerEndsAt: null
+        } : item
       )
     };
     activeTimerId = pendingId;
@@ -300,18 +305,61 @@ function readCouponDuration(text) {
   }, 0));
 }
 
-function startCountdown(timerEndsAt) {
+function timerIsRunning(coupon) {
+  if (typeof coupon.timerRunning === 'boolean') return coupon.timerRunning;
+  return Boolean(coupon.timerEndsAt);
+}
+
+function timerRemainingMs(coupon) {
+  if (timerIsRunning(coupon) && coupon.timerEndsAt) {
+    return Math.max(0, Date.parse(coupon.timerEndsAt) - Date.now());
+  }
+
+  if (Number.isFinite(coupon.timerRemainingMs)) {
+    const elapsed = timerIsRunning(coupon) && Number.isFinite(coupon.timerStartedAt)
+      ? Date.now() - coupon.timerStartedAt
+      : 0;
+    return Math.max(0, coupon.timerRemainingMs - elapsed);
+  }
+
+  if (coupon.timerEndsAt) {
+    return Math.max(0, Date.parse(coupon.timerEndsAt) - Date.now());
+  }
+
+  return null;
+}
+
+function updateTimerButton(coupon, remainingMs) {
+  const running = coupon && timerIsRunning(coupon);
+  const timerUnavailable = !coupon || remainingMs === null || remainingMs <= 0;
+  $('#timer-start').disabled = timerUnavailable || running;
+  $('#timer-pause').disabled = timerUnavailable || !running;
+}
+
+function startCountdown(coupon) {
   clearInterval(timerInterval);
+  timerInterval = null;
   const display = $('#countdown');
   const message = $('#timer-message');
-  if (!timerEndsAt) {
+
+  if (!coupon) {
     display.textContent = '--:--';
     message.textContent = 'Add a time to this coupon, like “10 minutes,” to start a countdown.';
+    updateTimerButton(null, null);
     return;
   }
 
   const tick = () => {
-    const secondsLeft = Math.max(0, Math.ceil((Date.parse(timerEndsAt) - Date.now()) / 1000));
+    const currentCoupon = state?.coupons.find(item => item.id === coupon.id) || coupon;
+    const remainingMs = timerRemainingMs(currentCoupon);
+    if (remainingMs === null) {
+      display.textContent = '--:--';
+      message.textContent = 'This coupon has no time set. Add a time such as “10 minutes” to its reward.';
+      updateTimerButton(currentCoupon, null);
+      return;
+    }
+
+    const secondsLeft = Math.ceil(remainingMs / 1000);
     const hours = Math.floor(secondsLeft / 3600);
     const minutes = Math.floor((secondsLeft % 3600) / 60);
     const seconds = secondsLeft % 60;
@@ -320,16 +368,34 @@ function startCountdown(timerEndsAt) {
       : `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
     if (secondsLeft === 0) {
+      if (timerIsRunning(currentCoupon)) {
+        const finished = {
+          ...state,
+          coupons: state.coupons.map(item => item.id === currentCoupon.id
+            ? { ...item, timerRemainingMs: 0, timerRunning: false, timerStartedAt: null, timerEndsAt: null }
+            : item)
+        };
+        commit(finished);
+      }
+
       message.textContent = 'Your little moment is complete. Hope it felt lovely ♡';
       clearInterval(timerInterval);
       timerInterval = null;
-    } else {
+      updateTimerButton(currentCoupon, 0);
+    } else if (timerIsRunning(currentCoupon)) {
       message.textContent = 'Time for a little moment together ♡';
+      updateTimerButton(currentCoupon, remainingMs);
+    } else {
+      message.textContent = 'Press Start when you are ready to begin ♡';
+      updateTimerButton(currentCoupon, remainingMs);
     }
   };
 
   tick();
-  timerInterval = setInterval(tick, 250);
+  const currentCoupon = state?.coupons.find(item => item.id === coupon.id) || coupon;
+  if (timerIsRunning(currentCoupon) && timerRemainingMs(currentCoupon) > 0) {
+    timerInterval = setInterval(tick, 250);
+  }
 }
 
 function showActiveTimer() {
@@ -344,8 +410,40 @@ function showActiveTimer() {
 
   $('#timer-title').textContent = coupon.title;
   $('#timer-description').textContent = coupon.description;
-  startCountdown(coupon.timerEndsAt || null);
+  startCountdown(coupon);
 }
+
+function setTimerRunning(running) {
+  const coupon = state?.coupons.find(item => item.id === activeTimerId);
+  if (!coupon) return;
+
+  const remainingMs = timerRemainingMs(coupon);
+  if (remainingMs === null || remainingMs <= 0 || timerIsRunning(coupon) === running) return;
+
+  const now = Date.now();
+  const updated = {
+    ...state,
+    coupons: state.coupons.map(item => item.id === coupon.id
+      ? {
+        ...item,
+        timerRemainingMs: remainingMs,
+        timerRunning: running,
+        timerStartedAt: running ? now : null,
+        timerEndsAt: running ? new Date(now + remainingMs).toISOString() : null
+      }
+      : item)
+  };
+
+  try {
+    commit(updated);
+    showActiveTimer();
+  } catch (error) {
+    toast(`Could not save the timer: ${error.message}`);
+  }
+}
+
+$('#timer-start').addEventListener('click', () => setTimerRunning(true));
+$('#timer-pause').addEventListener('click', () => setTimerRunning(false));
 
 $('#timer-done').addEventListener('click', () => {
   filter = 'used';
