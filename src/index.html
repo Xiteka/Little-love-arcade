@@ -22,6 +22,10 @@
           <h1 id="auth-title">Your pocket, wherever you go.</h1>
           <p class="auth-intro">Sign in to keep your coupons safe and in sync.</p>
           <form id="auth-form">
+            <div id="auth-username-row" hidden>
+              <label for="auth-username">Username</label>
+              <input id="auth-username" type="text" autocomplete="nickname" maxlength="30" placeholder="A name just for your arcade">
+            </div>
             <label for="auth-email">Email</label>
             <input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
             <label for="auth-password">Password</label>
@@ -52,14 +56,19 @@
           </button>
         </nav>
 
-        <button
-          class="settings-button"
-          id="settings-open"
-          aria-label="Personalize your arcade"
-        >
-          ✿
-        </button>
-        <button class="account-button" id="account-action" type="button">Log in</button>
+        <div class="header-tools">
+          <button
+            class="settings-button"
+            id="settings-open"
+            aria-label="Personalize your arcade"
+          >
+            ✿
+          </button>
+          <button class="account-button" id="account-action" type="button" aria-label="Log in">
+            <span class="login-label">Log in</span>
+            <span class="profile-icon" aria-hidden="true"><img id="header-avatar-image" alt="" hidden></span>
+          </button>
+        </div>
       </header>
 
       <main>
@@ -167,6 +176,46 @@
 
           <div id="coupons" class="coupons"></div>
         </section>
+
+        <section id="profile" class="page" hidden>
+          <div class="profile-panel">
+            <span class="profile-avatar" aria-hidden="true"><img id="profile-avatar-image" alt="" hidden></span>
+            <button class="pixel-button avatar-pick" id="avatar-pick" type="button">Change profile picture</button>
+            <input id="avatar-upload" type="file" accept="image/*" hidden>
+            <p id="avatar-message" role="status" aria-live="polite"></p>
+            <span class="eyebrow">YOUR LITTLE ARCADE</span>
+            <h1 id="profile-name">Arcade friend</h1>
+            <button class="text-button username-edit-open" id="username-edit-open" type="button" hidden>Change username</button>
+            <form id="username-form" class="username-form" hidden>
+              <label for="profile-username">Username</label>
+              <input id="profile-username" type="text" maxlength="30" required>
+              <button class="primary" type="submit">Save username</button>
+              <button class="text-button" id="username-edit-cancel" type="button">Cancel</button>
+            </form>
+            <p id="profile-message" role="status" aria-live="polite"></p>
+            <div class="profile-actions">
+              <button class="pixel-button" data-page="info" type="button">View arcade info</button>
+              <button class="pixel-button" id="password-open" type="button">Change password</button>
+              <button class="pixel-button danger-button" id="delete-data-open" type="button">Delete arcade data</button>
+              <button class="text-button" id="profile-sign-out" type="button">Sign out</button>
+            </div>
+            <p class="fine profile-delete-note">Deleting arcade data clears your coupons and saved rewards. Your sign-in account stays active.</p>
+          </div>
+        </section>
+
+        <section id="info" class="page" hidden>
+          <div class="intro">
+            <span class="eyebrow">A LITTLE LOOK BACK</span>
+            <h1>Your arcade in numbers<span class="pink">.</span></h1>
+            <p>All the little moments you’ve collected together.</p>
+          </div>
+          <div class="info-stats">
+            <article class="info-stat"><span>COLLECTED</span><strong id="info-collected">0</strong><small>little coupons</small></article>
+            <article class="info-stat"><span>USED WITH LOVE</span><strong id="info-used">0</strong><small>happy moments</small></article>
+            <article class="info-stat"><span>TIME IN ALL COUPONS</span><strong id="info-total-time">—</strong><small>counted from times written on coupons</small></article>
+            <article class="info-stat"><span>TIME ENJOYED</span><strong id="info-used-time">—</strong><small>time on used coupons</small></article>
+          </div>
+        </section>
       </main>
 
       <footer>
@@ -209,6 +258,29 @@
         <button class="primary" type="submit">Save a little love</button>
         <p id="settings-error" role="alert"></p>
       </form>
+    </dialog>
+
+    <dialog id="password-dialog">
+      <button class="dialog-close" data-close="password-dialog" aria-label="Close">×</button>
+      <span class="eyebrow">KEEP YOUR ACCOUNT SAFE</span>
+      <h2>Change your password</h2>
+      <form id="password-form">
+        <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
+        <label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm new password<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p id="password-message" role="alert"></p>
+        <button class="primary" type="submit">Save new password</button>
+      </form>
+    </dialog>
+
+    <dialog id="delete-data-dialog" class="danger-dialog">
+      <button class="dialog-close" data-close="delete-data-dialog" aria-label="Close">×</button>
+      <span class="eyebrow">ARE YOU SURE?</span>
+      <h2>Delete your arcade data?</h2>
+      <p>This permanently removes all your coupons from this device and your Supabase account, and resets your saved rewards. Your sign-in account will remain active.</p>
+      <p id="delete-data-message" role="alert"></p>
+      <button class="pixel-button danger-button" id="delete-data-confirm" type="button">Delete all arcade data</button>
+      <button class="text-button" data-close="delete-data-dialog" type="button">Keep my data</button>
     </dialog>
 
     <div class="toast" id="toast" role="status" hidden></div>

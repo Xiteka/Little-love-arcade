@@ -148,6 +148,47 @@ button:hover {
   font: 7px/1.5 Arcade, monospace;
 }
 
+.profile-icon {
+  display: none;
+}
+
+.account-button.is-signed-in {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.account-button.is-signed-in .login-label {
+  display: none;
+}
+
+.account-button.is-signed-in .profile-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #d6d9f2 url('assets/heart.svg') center / 25px no-repeat;
+  image-rendering: pixelated;
+}
+
+.account-button.is-signed-in.has-avatar .profile-icon {
+  background: none;
+}
+
+.profile-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 main {
   flex: 1;
 }
@@ -215,6 +256,13 @@ nav {
   background: #e9b6d9;
   border: 1px solid var(--outline);
   margin-left: 5px;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .settings-button {
@@ -995,6 +1043,180 @@ dialog p {
   margin-top: 20px;
   font-size: 13px;
   padding: 0 0 3px;
+}
+
+.profile-panel {
+  width: min(100%, 560px);
+  margin: clamp(24px, 6vh, 64px) auto 48px;
+  padding: clamp(24px, 5vw, 42px);
+  text-align: center;
+  background: #e8e3f2;
+  border: 3px solid var(--outline);
+  box-shadow: 7px 7px 0 #6974a4;
+}
+
+.profile-avatar {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  border: 3px solid var(--outline);
+  border-radius: 50%;
+  background: #f0c9e2 url('assets/heart.svg') center / 54px no-repeat;
+  box-shadow: 3px 3px 0 #9297c3;
+  image-rendering: pixelated;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-pick {
+  width: min(100%, 270px);
+  min-height: 42px;
+  margin: 0 auto 8px;
+  padding: 8px;
+  font-size: 7px;
+}
+
+#avatar-message {
+  min-height: 20px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.profile-panel h1 {
+  margin: 10px 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.username-form {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.username-form label,
+#password-form label {
+  display: grid;
+  gap: 7px;
+  font: 8px/1.8 Arcade, monospace;
+}
+
+.username-form input,
+#password-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 2px solid var(--outline);
+  background: #fff9ff;
+}
+
+.username-form .primary {
+  margin-top: 4px;
+}
+
+.username-form .text-button {
+  justify-self: center;
+  margin-top: 0;
+}
+
+.username-edit-open {
+  margin: -12px 0 8px;
+}
+
+#profile-message {
+  min-height: 20px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.profile-actions {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+  margin: 24px auto 0;
+}
+
+.profile-actions .text-button {
+  justify-self: center;
+  margin-top: 4px;
+}
+
+.danger-button {
+  color: #702b51 !important;
+  background: #f1bfd6 !important;
+  border-color: #743b60 !important;
+  box-shadow: inset 2px 2px #ffe4ef, 0 4px #aa7895 !important;
+}
+
+.profile-delete-note {
+  max-width: 360px;
+  margin: 20px auto 0;
+}
+
+.info-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px auto 48px;
+}
+
+.info-stat {
+  min-height: 150px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: #e8e3f2;
+  border: 3px solid var(--outline);
+  box-shadow: 5px 5px 0 #6974a4;
+}
+
+.info-stat > span {
+  font: 7px/1.8 Arcade, monospace;
+  color: var(--muted);
+}
+
+.info-stat strong {
+  margin: 8px 0 2px;
+  font: 20px/1.5 Arcade, monospace;
+  overflow-wrap: anywhere;
+}
+
+.info-stat small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#password-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+#password-message,
+#delete-data-message {
+  min-height: 20px;
+  margin: 0;
+  color: #702b51;
+}
+
+.danger-dialog .danger-button,
+.danger-dialog > .text-button {
+  width: 100%;
+}
+
+.danger-dialog > .text-button {
+  margin-top: 14px;
 }
 
 .collection-toolbar {

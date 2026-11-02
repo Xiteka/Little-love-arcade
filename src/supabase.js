@@ -71,10 +71,10 @@
     return refreshPromise;
   }
 
-  async function signUp(email, password) {
+  async function signUp(email, password, username) {
     const result = await request('/auth/v1/signup', {
       method: 'POST',
-      body: { email, password }
+      body: { email, password, data: { username } }
     });
     if (result?.access_token) await storeTokens(result);
     return result;
@@ -133,5 +133,44 @@
     });
   }
 
-  root.ArcadeCloud = { signUp, signIn, signOut, currentSession, listCoupons, saveCoupons };
+  async function updateUsername(username) {
+    return updateProfileData({ username });
+  }
+
+  async function updateProfileData(updates) {
+    const active = await currentSession();
+    if (!active) throw new Error('Please sign in again to update your profile.');
+    const data = { ...active.user?.user_metadata, ...updates };
+    const user = await request('/auth/v1/user', {
+      method: 'PUT',
+      token: active.access_token,
+      body: { data }
+    });
+    if (session) saveSession({ ...session, user });
+    return user;
+  }
+
+  async function changePassword(email, currentPassword, newPassword) {
+    const active = await signIn(email, currentPassword);
+    await request('/auth/v1/user', {
+      method: 'PUT',
+      token: active.access_token,
+      body: { password: newPassword }
+    });
+  }
+
+  async function deleteCoupons() {
+    const active = await currentSession();
+    if (!active?.user?.id) throw new Error('Please sign in again to delete your arcade data.');
+    await request(`/rest/v1/coupons?user_id=eq.${encodeURIComponent(active.user.id)}`, {
+      method: 'DELETE',
+      token: active.access_token,
+      headers: { Prefer: 'return=minimal' }
+    });
+  }
+
+  root.ArcadeCloud = {
+    signUp, signIn, signOut, currentSession, listCoupons, saveCoupons,
+    updateUsername, updateProfileData, changePassword, deleteCoupons
+  };
 })(globalThis);

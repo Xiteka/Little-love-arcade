@@ -108,8 +108,10 @@ async function openForAccount(session) {
   localStorage.removeItem(GUEST_STATE_KEY);
   $('#auth-screen').hidden = true;
   $('#main-app').hidden = false;
-  $('#account-action').textContent = 'Sign out';
-  $('#account-action').title = `Signed in as ${session.user.email || 'your account'}`;
+  $('#account-action').classList.add('is-signed-in');
+  $('#account-action').setAttribute('aria-label', 'Open profile');
+  $('#account-action').title = `Open profile for ${session.user.user_metadata?.username || 'your account'}`;
+  renderProfile();
   $('#auth-message').textContent = '';
 }
 
@@ -118,6 +120,8 @@ function updateAuthLabels() {
   $('#auth-title').textContent = signingUp ? 'Make a little account.' : 'Your pocket, wherever you go.';
   $('#auth-submit').textContent = signingUp ? 'Create account ♡' : 'Sign in ♡';
   $('#auth-password').autocomplete = signingUp ? 'new-password' : 'current-password';
+  $('#auth-username-row').hidden = !signingUp;
+  $('#auth-username').required = signingUp;
   $('#auth-switch-copy').textContent = signingUp ? 'Already have an account?' : 'New here?';
   $('#auth-switch').textContent = signingUp ? 'Sign in' : 'Create an account';
 }
@@ -133,12 +137,13 @@ $('#auth-form').addEventListener('submit', async event => {
   const button = $('#auth-submit');
   const email = $('#auth-email').value.trim();
   const password = $('#auth-password').value;
+  const username = $('#auth-username').value.trim();
   button.disabled = true;
   $('#auth-message').textContent = authMode === 'signup' ? 'Creating your account…' : 'Signing in…';
 
   try {
     if (authMode === 'signup') {
-      const result = await window.ArcadeCloud.signUp(email, password);
+      const result = await window.ArcadeCloud.signUp(email, password, username);
       if (!result.access_token) {
         $('#auth-password').value = '';
         $('#auth-message').textContent = 'Check your email and confirm your account. Then come back here and sign in.';
@@ -163,13 +168,17 @@ $('#auth-back').addEventListener('click', () => {
   $('#auth-message').textContent = '';
 });
 
-$('#account-action').addEventListener('click', async () => {
-  if (!signedInUser) {
-    showAuth();
-    $('#auth-email').focus();
+$('#account-action').addEventListener('click', () => {
+  if (signedInUser) {
+    navigate('profile');
     return;
   }
 
+  showAuth();
+  $('#auth-email').focus();
+});
+
+$('#profile-sign-out').addEventListener('click', async () => {
   try {
     await window.ArcadeCloud.signOut();
   } catch (error) {
@@ -180,9 +189,11 @@ $('#account-action').addEventListener('click', async () => {
   localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
   activeTimerId = null;
   $('#auth-password').value = '';
-  $('#account-action').textContent = 'Log in';
+  $('#account-action').classList.remove('is-signed-in');
+  $('#account-action').setAttribute('aria-label', 'Log in');
   $('#account-action').title = 'Sign in to sync your coupons';
   refresh();
+  navigate('play');
   toast('Signed out. You can keep playing here, or log in to sync coupons.');
 });
 
@@ -193,10 +204,12 @@ function refresh() {
   $('#count').textContent = state.coupons.filter(coupon => !coupon.usedAt).length;
   renderRecentCoupons();
   renderCoupons();
+  renderInfo();
 }
 
 function navigate(page) {
   if (page === 'timer') showActiveTimer();
+  if (page === 'profile') renderProfile();
 
   document.querySelectorAll('.page').forEach(element => {
     element.hidden = element.id !== page;
@@ -213,6 +226,172 @@ function navigate(page) {
     }
   });
 }
+
+function renderProfile() {
+  if (!signedInUser) return;
+  const savedUsername = signedInUser.user_metadata?.username || '';
+  const avatar = signedInUser.user_metadata?.avatar_image || '';
+  const safeAvatar = avatar.startsWith('data:image/jpeg;base64,') ? avatar : '';
+  $('#profile-name').textContent = savedUsername || 'Arcade friend';
+  $('#profile-username').value = savedUsername;
+  $('#username-form').hidden = Boolean(savedUsername);
+  $('#username-edit-open').hidden = !savedUsername;
+  $('#username-edit-open').textContent = savedUsername ? 'Change username' : 'Add a username';
+  $('#username-edit-cancel').hidden = !savedUsername;
+  $('#profile-avatar-image').src = safeAvatar;
+  $('#profile-avatar-image').hidden = !safeAvatar;
+  $('#header-avatar-image').src = safeAvatar;
+  $('#header-avatar-image').hidden = !safeAvatar;
+  $('#account-action').classList.toggle('has-avatar', Boolean(safeAvatar));
+}
+
+function formatTotalTime(milliseconds) {
+  if (!milliseconds) return '—';
+  const totalMinutes = Math.floor(milliseconds / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const seconds = Math.floor((milliseconds % 60_000) / 1000);
+  if (hours) return `${hours}h ${minutes}m`;
+  if (totalMinutes) return `${totalMinutes}m`;
+  return `${seconds}s`;
+}
+
+function renderInfo() {
+  if (!state) return;
+  const usedCoupons = state.coupons.filter(coupon => coupon.usedAt);
+  const durationOf = coupon => readCouponDuration(`${coupon.title} ${coupon.description}`) || 0;
+  const allTime = state.coupons.reduce((total, coupon) => total + durationOf(coupon), 0);
+  const enjoyedTime = usedCoupons.reduce((total, coupon) => total + durationOf(coupon), 0);
+  $('#info-collected').textContent = state.coupons.length;
+  $('#info-used').textContent = usedCoupons.length;
+  $('#info-total-time').textContent = formatTotalTime(allTime);
+  $('#info-used-time').textContent = formatTotalTime(enjoyedTime);
+}
+
+$('#username-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!signedInUser) return;
+  const username = $('#profile-username').value.trim();
+  if (!username) return;
+  const button = $('#username-form button[type="submit"]');
+  button.disabled = true;
+  $('#profile-message').textContent = 'Saving…';
+  try {
+    signedInUser = await window.ArcadeCloud.updateUsername(username);
+    renderProfile();
+    $('#account-action').title = `Open profile for ${username}`;
+    $('#profile-message').textContent = 'Username saved.';
+  } catch (error) {
+    $('#profile-message').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('#username-edit-open').addEventListener('click', () => {
+  $('#username-form').hidden = false;
+  $('#username-edit-open').hidden = true;
+  $('#profile-message').textContent = '';
+  $('#profile-username').focus();
+});
+
+$('#username-edit-cancel').addEventListener('click', () => {
+  renderProfile();
+  $('#profile-message').textContent = '';
+});
+
+$('#avatar-pick').addEventListener('click', () => $('#avatar-upload').click());
+
+$('#avatar-upload').addEventListener('change', async event => {
+  const file = event.currentTarget.files?.[0];
+  if (!file || !signedInUser) return;
+  const button = $('#avatar-pick');
+  button.disabled = true;
+  $('#avatar-message').textContent = 'Preparing your picture…';
+
+  try {
+    if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+    if (file.size > 12 * 1024 * 1024) throw new Error('Choose a picture smaller than 12 MB.');
+    const bitmap = await createImageBitmap(file);
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext('2d');
+    const cropSize = Math.min(bitmap.width, bitmap.height);
+    const cropX = (bitmap.width - cropSize) / 2;
+    const cropY = (bitmap.height - cropSize) / 2;
+    context.drawImage(bitmap, cropX, cropY, cropSize, cropSize, 0, 0, size, size);
+    bitmap.close();
+    const avatarImage = canvas.toDataURL('image/jpeg', 0.68);
+    $('#avatar-message').textContent = 'Saving your picture…';
+    signedInUser = await window.ArcadeCloud.updateProfileData({ avatar_image: avatarImage });
+    renderProfile();
+    $('#avatar-message').textContent = 'Profile picture saved.';
+  } catch (error) {
+    $('#avatar-message').textContent = error.message || 'Could not save that picture. Please try another.';
+  } finally {
+    button.disabled = false;
+    event.currentTarget.value = '';
+  }
+});
+
+$('#password-open').addEventListener('click', () => {
+  $('#password-form').reset();
+  $('#password-message').textContent = '';
+  $('#password-dialog').showModal();
+});
+
+$('#password-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!signedInUser?.email) return;
+  const newPassword = $('#new-password').value;
+  if (newPassword !== $('#confirm-password').value) {
+    $('#password-message').textContent = 'The new passwords do not match.';
+    return;
+  }
+  const button = $('#password-form button[type="submit"]');
+  button.disabled = true;
+  $('#password-message').textContent = 'Updating password…';
+  try {
+    await window.ArcadeCloud.changePassword(
+      signedInUser.email,
+      $('#current-password').value,
+      newPassword
+    );
+    $('#password-dialog').close();
+    toast('Your password has been changed.');
+  } catch (error) {
+    $('#password-message').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('#delete-data-open').addEventListener('click', () => {
+  $('#delete-data-message').textContent = '';
+  $('#delete-data-dialog').showModal();
+});
+
+$('#delete-data-confirm').addEventListener('click', async () => {
+  const button = $('#delete-data-confirm');
+  button.disabled = true;
+  $('#delete-data-message').textContent = 'Deleting your arcade data…';
+  try {
+    await window.ArcadeCloud.deleteCoupons();
+    state = Store.save(localStorage, Store.defaults());
+    localStorage.removeItem(GUEST_STATE_KEY);
+    activeTimerId = null;
+    refresh();
+    $('#delete-data-dialog').close();
+    navigate('play');
+    toast('Your arcade data has been deleted. Your account is still active.');
+  } catch (error) {
+    $('#delete-data-message').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 document.querySelectorAll('[data-page]').forEach(button => {
   button.addEventListener('click', () => navigate(button.dataset.page));
