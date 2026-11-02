@@ -250,14 +250,21 @@
       <span class="eyebrow">MAKE IT YOURS</span>
       <h2>A personal little arcade.</h2>
       <form id="settings-form">
-        <label>
-          Rewards <span class="fine">One per line: title | description. Add a time like “10 minutes” for a countdown.</span>
-          <textarea id="rewards-input" rows="7" required maxlength="5000"></textarea>
-        </label>
-        <p class="fine">Every reward has an equal chance. Your existing coupons stay the same.</p>
-        <button class="primary" type="submit">Save a little love</button>
+        <label>Minutes<input id="reward-minutes" type="number" min="1" max="9999" step="1" placeholder="e.g. 10" required></label>
+        <label>Title<input id="reward-title" type="text" maxlength="90" placeholder="e.g. Head massage" required></label>
+        <label>Message <span class="fine">Optional</span><textarea id="reward-message" rows="2" maxlength="240" placeholder="A little extra detail"></textarea></label>
+        <button class="primary" id="reward-save" type="submit">Add reward</button>
+        <button class="text-button" id="reward-cancel" type="button" hidden>Cancel editing</button>
         <p id="settings-error" role="alert"></p>
       </form>
+      <button class="pixel-button reward-list-toggle" id="reward-list-toggle" type="button" aria-haspopup="dialog" aria-controls="saved-rewards-dialog">See all rewards</button>
+    </dialog>
+
+    <dialog id="saved-rewards-dialog" class="saved-rewards-dialog">
+      <button class="dialog-close" data-close="saved-rewards-dialog" aria-label="Close">×</button>
+      <span class="eyebrow">YOUR REWARD COLLECTION</span>
+      <h2>All your rewards</h2>
+      <div id="reward-list" class="settings-reward-list"></div>
     </dialog>
 
     <dialog id="password-dialog">

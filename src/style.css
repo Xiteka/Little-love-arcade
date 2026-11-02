@@ -1668,6 +1668,108 @@ input, textarea {
   color: #842f62;
 }
 
+#settings-dialog {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.saved-rewards-dialog {
+  width: min(560px, 90vw);
+  max-height: 88vh;
+  overflow: hidden;
+}
+
+.saved-rewards-dialog h2 {
+  margin: 12px 0 20px;
+}
+
+#settings-form label {
+  margin: 10px 0 12px;
+}
+
+#settings-form label .fine {
+  display: inline;
+  margin: 0 0 0 5px;
+  font-size: 10px !important;
+}
+
+#settings-form input,
+#settings-form textarea {
+  margin-top: 4px;
+  padding: 8px 10px;
+}
+
+#settings-form input {
+  min-height: 40px;
+}
+
+#settings-form textarea {
+  min-height: 54px;
+  resize: vertical;
+}
+
+.settings-reward-list {
+  display: grid;
+  gap: 12px;
+  max-height: 62vh;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding: 3px 5px 8px 3px;
+}
+
+.saved-reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid #858ab3;
+  background: #e9e5f2;
+}
+
+.saved-reward-details {
+  min-width: 0;
+}
+
+.saved-reward-details h3 {
+  margin: 0;
+  font: 7px/1.8 Arcade, monospace;
+  overflow-wrap: anywhere;
+}
+
+.saved-reward-details p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.saved-reward-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.saved-reward-actions .pixel-button {
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: 6px;
+}
+
+.saved-reward-delete {
+  margin: 0;
+  color: #702b51;
+}
+
+.reward-list-toggle {
+  width: 100%;
+  min-height: 46px;
+  margin: 14px 0 2px;
+  font-size: 7px;
+}
+
 .toast {
   position: fixed;
   left: 50%;

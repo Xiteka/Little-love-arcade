@@ -9,6 +9,7 @@ let authMode = 'signin';
 let busy = false;
 let filter = 'ready';
 let pendingId = null;
+let editingRewardIndex = null;
 let activeTimerId = null;
 let toastTimer;
 let timerInterval = null;
@@ -804,39 +805,116 @@ $('#timer-done').addEventListener('click', () => {
   renderCoupons();
 });
 
-$('#settings-open').addEventListener('click', () => {
-  $('#rewards-input').value = state.rewards
-    .map(reward => `${reward.title} | ${reward.description}`)
-    .join('\n');
+function splitRewardTitle(title) {
+  const match = title.match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m)\s+(.+)$/i);
+  return match ? { minutes: match[1], title: match[3] } : { minutes: '', title };
+}
+
+function resetRewardForm() {
+  editingRewardIndex = null;
+  $('#settings-form').reset();
+  $('#reward-save').textContent = 'Add reward';
+  $('#reward-cancel').hidden = true;
   $('#settings-error').textContent = '';
+}
+
+function renderSavedRewards() {
+  const list = $('#reward-list');
+  list.replaceChildren();
+  $('#reward-list-toggle').textContent = `See all rewards (${state.rewards.length})`;
+
+  state.rewards.forEach((reward, index) => {
+    const card = element('article', 'saved-reward');
+    const details = element('div', 'saved-reward-details');
+    details.append(element('h3', '', reward.title));
+    if (reward.description) details.append(element('p', '', reward.description));
+
+    const actions = element('div', 'saved-reward-actions');
+    const edit = element('button', 'pixel-button', 'Edit');
+    edit.type = 'button';
+    edit.addEventListener('click', () => {
+      const fields = splitRewardTitle(reward.title);
+      editingRewardIndex = index;
+      $('#reward-minutes').value = fields.minutes;
+      $('#reward-title').value = fields.title;
+      $('#reward-message').value = reward.description;
+      $('#reward-save').textContent = 'Save changes';
+      $('#reward-cancel').hidden = false;
+      $('#settings-error').textContent = '';
+      $('#saved-rewards-dialog').close();
+      $('#settings-dialog').showModal();
+      $('#reward-title').focus();
+    });
+
+    const remove = element('button', 'text-button saved-reward-delete', 'Delete');
+    remove.type = 'button';
+    remove.addEventListener('click', () => {
+      if (state.rewards.length === 1) {
+        $('#settings-error').textContent = 'Keep at least one reward in your arcade.';
+        return;
+      }
+      const rewards = state.rewards.filter((_, rewardIndex) => rewardIndex !== index);
+      try {
+        commit({ ...state, rewards });
+        if (editingRewardIndex === index) resetRewardForm();
+        else if (editingRewardIndex !== null && editingRewardIndex > index) editingRewardIndex -= 1;
+        renderSavedRewards();
+        toast('Reward removed from the machine.');
+      } catch {
+        $('#settings-error').textContent = 'Could not remove that reward. Please try again.';
+      }
+    });
+
+    actions.append(edit, remove);
+    card.append(details, actions);
+    list.append(card);
+  });
+}
+
+$('#settings-open').addEventListener('click', () => {
+  resetRewardForm();
+  renderSavedRewards();
   $('#settings-dialog').showModal();
 });
 
+$('#reward-list-toggle').addEventListener('click', () => {
+  renderSavedRewards();
+  $('#settings-dialog').close();
+  $('#saved-rewards-dialog').showModal();
+});
+
+$('#reward-cancel').addEventListener('click', resetRewardForm);
+
 $('#settings-form').addEventListener('submit', event => {
   event.preventDefault();
-
-  const rewards = $('#rewards-input').value
-    .split('\n')
-    .filter(line => line.trim())
-    .map(line => {
-      const [title, ...description] = line.split('|');
-      return {
-        title: title.trim(),
-        description: description.join('|').trim() || 'A little moment, just for you.'
-      };
-    });
-  const hasInvalidReward = rewards.some(reward => {
-    return !reward.title || reward.title.length > 90;
-  });
-  if (!rewards.length || hasInvalidReward || rewards.length > 40) {
-    $('#settings-error').textContent = 'Add 1–40 rewards, each with a title up to 90 characters.';
+  const minutes = $('#reward-minutes').value.trim();
+  const title = $('#reward-title').value.trim();
+  const message = $('#reward-message').value.trim();
+  const reward = { title: `${minutes} min ${title}`, description: message };
+  if (reward.title.length > 90) {
+    $('#settings-error').textContent = 'Keep the title, including its minutes, under 90 characters.';
+    return;
+  }
+  if (editingRewardIndex === null && state.rewards.length >= 40) {
+    $('#settings-error').textContent = 'You can keep up to 40 rewards in the machine.';
     return;
   }
 
   try {
+    const wasEditing = editingRewardIndex !== null;
+    const rewards = [...state.rewards];
+    if (editingRewardIndex === null) rewards.push(reward);
+    else rewards[editingRewardIndex] = reward;
     commit({ ...state, rewards });
-    $('#settings-dialog').close();
-    toast('Your little arcade, personalized ♡');
+    resetRewardForm();
+    renderSavedRewards();
+    if (wasEditing) {
+      $('#settings-dialog').close();
+      $('#saved-rewards-dialog').showModal();
+      toast('Reward updated ♡');
+    } else {
+      toast('Reward added to the machine ♡');
+    }
   } catch {
     $('#settings-error').textContent = 'Could not save your changes. Please check local storage and try again.';
   }

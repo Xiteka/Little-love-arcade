@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" shape-rendering="crispEdges">
   <title>Blue pixel bomb prize with a sparkling fuse</title>
-  <!-- A short curved fuse with a tiny red and gold spark. -->
-  <path fill="#2b3449" d="M14 14v-4h3V6h3V4h5v2h2v4h-3V7h-3v1h-2v4h-2v3z"/>
-  <path fill="#f5e4c2" d="M17 10V7h3V5h4v1h-3v2h-2v3h-2z"/>
+  <!-- A clearly connected, stepped wick with a warm glowing tip. -->
+  <path fill="#2b3449" d="M13 16v-5h3V8h3V5h4v3h-2v3h-2v3h-3v2z"/>
+  <path fill="#f5e4c2" d="M15 14v-3h3V8h3V6h2v2h-1v3h-2v3h-3v1h-1z"/>
+  <path fill="#f08064" d="M22 5h3v2h-2v2h-2V7h1z"/>
+  <path fill="#ffd15e" d="M23 5h3v2h-2v2h-2V7h1z"/>
   <path fill="#bc3e53" d="M29 0h2v3h-2zM25 2h2v2h-2zM33 2h2v2h-2zM24 6h3v2h-3zM33 6h3v2h-3zM26 10h2v2h-2zM32 10h2v2h-2zM29 11h2v3h-2z"/>
   <path fill="#f08064" d="M28 3h4v1h1v5h-2v2h-3V9h-1V5h1z"/>
   <path fill="#ffd15e" d="M28 5h4v4h-4z"/>
