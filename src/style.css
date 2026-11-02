@@ -70,6 +70,84 @@ button:hover {
   flex-direction: column;
 }
 
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 16px;
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: 34px 32px 28px;
+  text-align: center;
+  background: #e8e3f2;
+  border: 3px solid var(--outline);
+  box-shadow: 8px 8px 0 #6974a4;
+}
+
+.auth-card .brand-icon {
+  display: block;
+  margin: 0 auto 18px;
+}
+
+.auth-card h1 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+
+.auth-intro {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.auth-card form {
+  display: grid;
+  gap: 9px;
+  text-align: left;
+}
+
+.auth-card label {
+  font: 8px/1.8 Arcade, monospace;
+  letter-spacing: .4px;
+}
+
+.auth-card input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 2px solid var(--outline);
+  background: #fff9ff;
+}
+
+.auth-card .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+}
+
+.auth-back {
+  display: block;
+  margin: 18px auto 0;
+}
+
+.auth-message {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: #5c3560;
+}
+
+.account-button {
+  padding: 7px 9px;
+  border: 2px solid var(--outline);
+  background: #e8d8ed;
+  box-shadow: 2px 2px 0 #6974a4;
+  font: 7px/1.5 Arcade, monospace;
+}
+
 main {
   flex: 1;
 }
@@ -961,9 +1039,11 @@ dialog p {
 
 .coupon {
   --coupon-paper: #e8c6df;
+  --coupon-stub-width: 54px;
+  --coupon-notch: 7px;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 54px;
+  grid-template-columns: minmax(0, 1fr) var(--coupon-stub-width);
   min-height: 168px;
   padding: 0;
   background: transparent;
@@ -992,24 +1072,20 @@ dialog p {
   margin-bottom: 12px;
 }
 
-/* Only the paper edges sit behind the ticket, keeping the tear gap clear. */
-.coupon.stacked::before,
-.coupon.stacked-many::after {
-  content: '';
+/* Each background ticket shares the front ticket's cutouts and tear motion. */
+.coupon-layer {
+  --stack-inset: 5px;
   position: absolute;
-  left: 5px;
-  right: 5px;
-  bottom: -6px;
-  height: 9px;
-  border: 2px solid var(--outline);
-  background: var(--coupon-paper);
+  inset: 6px var(--stack-inset) -6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--coupon-stub-width) - var(--stack-inset));
   pointer-events: none;
   z-index: -1;
 }
 
-.coupon.stacked-many::after {
-  left: 10px;
-  right: 10px;
+.coupon-layer-deep {
+  --stack-inset: 10px;
+  top: 12px;
   bottom: -12px;
   z-index: -2;
 }
@@ -1059,9 +1135,20 @@ dialog p {
   min-width: 0;
   flex-direction: column;
   padding: 12px 14px 9px;
+}
+
+/* The two diagonal corners meet to form diamond-shaped ticket cutouts. */
+.coupon-main,
+.coupon-layer-main {
   border: 3px solid var(--outline);
   border-right: 0;
   background: var(--coupon-paper);
+  clip-path: polygon(
+    0 0, calc(100% - var(--coupon-notch)) 0,
+    100% var(--coupon-notch),
+    100% calc(100% - var(--coupon-notch)),
+    calc(100% - var(--coupon-notch)) 100%, 0 100%
+  );
   transition: clip-path 180ms steps(5, end);
 }
 
@@ -1122,7 +1209,8 @@ dialog p {
   z-index: 2;
 }
 
-.coupon-stub {
+.coupon-stub,
+.coupon-layer-stub {
   position: relative;
   display: flex;
   align-items: center;
@@ -1131,27 +1219,12 @@ dialog p {
   border: 3px solid var(--outline);
   border-left: 2px dotted #7e7aa2;
   background: linear-gradient(#ffffff2b, #ffffff2b), var(--coupon-paper);
+  clip-path: polygon(
+    var(--coupon-notch) 0, 100% 0, 100% 100%, var(--coupon-notch) 100%,
+    0 calc(100% - var(--coupon-notch)), 0 var(--coupon-notch)
+  );
   transform-origin: left center;
   transition: transform 180ms steps(5, end), clip-path 180ms steps(5, end);
-}
-
-.coupon-stub::before,
-.coupon-stub::after {
-  content: '';
-  position: absolute;
-  left: -8px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--lavender);
-}
-
-.coupon-stub::before {
-  top: -9px;
-}
-
-.coupon-stub::after {
-  bottom: -9px;
 }
 
 .coupon-barcode {
@@ -1167,23 +1240,28 @@ dialog p {
   );
 }
 
-.coupon.used:is(:hover, .ripped) .coupon-stub {
+.coupon.used:is(:hover, .ripped) :is(.coupon-stub, .coupon-layer-stub) {
   transform: translate(12px, 2px) rotate(2deg);
   border-left-color: transparent;
   clip-path: polygon(
-    0 0, 100% 0, 100% 100%, 0 100%, 0 97%, 4px 92%, 0 87%,
+    var(--coupon-notch) 0, 100% 0, 100% 100%, var(--coupon-notch) 100%,
+    0 calc(100% - var(--coupon-notch)), 4px 92%, 0 87%,
     4px 82%, 0 77%, 4px 72%, 0 67%, 4px 62%, 0 57%,
     4px 52%, 0 47%, 4px 42%, 0 37%, 4px 32%, 0 27%,
-    4px 22%, 0 17%, 4px 12%, 0 7%
+    4px 22%, 0 17%, 4px 12%, 0 7%,
+    0 var(--coupon-notch)
   );
 }
 
-.coupon.used:is(:hover, .ripped) .coupon-main {
+.coupon.used:is(:hover, .ripped) :is(.coupon-main, .coupon-layer-main) {
   clip-path: polygon(
-    0 0, 100% 0, 100% 7%, 96% 12%, 100% 17%, 96% 22%, 100% 27%,
-    96% 32%, 100% 37%, 96% 42%, 100% 47%, 96% 52%, 100% 57%,
-    96% 62%, 100% 67%, 96% 72%, 100% 77%, 96% 82%, 100% 87%,
-    96% 92%, 100% 97%, 100% 100%, 0 100%
+    0 0, calc(100% - var(--coupon-notch)) 0,
+    100% var(--coupon-notch),
+    100% 7%, calc(100% - 4px) 12%, 100% 17%, calc(100% - 4px) 22%, 100% 27%,
+    calc(100% - 4px) 32%, 100% 37%, calc(100% - 4px) 42%, 100% 47%, calc(100% - 4px) 52%, 100% 57%,
+    calc(100% - 4px) 62%, 100% 67%, calc(100% - 4px) 72%, 100% 77%, calc(100% - 4px) 82%, 100% 87%,
+    calc(100% - 4px) 92%, 100% calc(100% - var(--coupon-notch)),
+    calc(100% - var(--coupon-notch)) 100%, 0 100%
   );
 }
 
@@ -1518,7 +1596,9 @@ input, textarea {
     transition-duration: .01ms !important;
   }
   .coupon-stub,
-  .coupon-main {
+  .coupon-main,
+  .coupon-layer-stub,
+  .coupon-layer-main {
     transition-duration: .01ms !important;
   }
   .coupon:hover .coupon-icon {

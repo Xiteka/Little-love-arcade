@@ -1,7 +1,11 @@
 const $ = selector => document.querySelector(selector);
 const Store = window.ArcadeStore;
+const CLOUD_OWNER_KEY = 'little-love-arcade-cloud-owner';
+const GUEST_STATE_KEY = 'little-love-arcade-guest-state';
 
 let state;
+let signedInUser = null;
+let authMode = 'signin';
 let busy = false;
 let filter = 'ready';
 let pendingId = null;
@@ -19,7 +23,17 @@ function toast(message) {
 }
 
 try {
-  state = Store.read(localStorage);
+  const savedState = Store.read(localStorage);
+  const savedGuestState = localStorage.getItem(GUEST_STATE_KEY);
+  state = savedGuestState
+    ? Store.validate(JSON.parse(savedGuestState))
+    : localStorage.getItem(CLOUD_OWNER_KEY)
+      ? Store.defaults()
+      : savedState;
+  Store.save(localStorage, state);
+  if (!localStorage.getItem(CLOUD_OWNER_KEY) && !savedGuestState) {
+    localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
+  }
   activeTimerId = state.activeTimerId || null;
 } catch (error) {
   state = null;
@@ -32,7 +46,145 @@ function commit(next) {
   Store.save(localStorage, next);
   state = next;
   refresh();
+  if (signedInUser) {
+    window.ArcadeCloud.saveCoupons(next.coupons).catch(error => {
+      toast(`Your change is saved on this device, but cloud sync needs attention: ${error.message}`);
+    });
+  } else {
+    localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(next));
+  }
 }
+
+function showAuth(message = '') {
+  $('#main-app').hidden = true;
+  $('#auth-screen').hidden = false;
+  $('#auth-message').textContent = message;
+}
+
+function mergeCoupons(remoteRows, localCoupons) {
+  const remoteCoupons = remoteRows.map(row => ({
+    id: row.id,
+    title: row.title,
+    description: row.description || '',
+    createdAt: row.created_at,
+    usedAt: row.used_at,
+    timerRemainingMs: row.timer_remaining_ms === null ? null : Number(row.timer_remaining_ms),
+    timerRunning: Boolean(row.timer_running),
+    timerStartedAt: row.timer_started_at === null ? null : Number(row.timer_started_at),
+    timerEndsAt: row.timer_ends_at
+  }));
+  const byId = new Map(remoteCoupons.map(coupon => [coupon.id, coupon]));
+  localCoupons.forEach(coupon => {
+    if (!byId.has(coupon.id)) byId.set(coupon.id, coupon);
+  });
+  return [...byId.values()].sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+}
+
+async function openForAccount(session) {
+  const localState = Store.read(localStorage);
+  const savedGuestState = localStorage.getItem(GUEST_STATE_KEY);
+  const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
+  const guestCoupons = savedGuestState
+    ? Store.validate(JSON.parse(savedGuestState)).coupons
+    : previousOwner ? [] : localState.coupons;
+  const remoteRows = await window.ArcadeCloud.listCoupons();
+  const coupons = mergeCoupons(remoteRows, guestCoupons);
+
+  state = Store.save(localStorage, { ...localState, coupons });
+  signedInUser = session.user;
+  activeTimerId = state.activeTimerId || null;
+  refresh();
+
+  if (guestCoupons.length) {
+    try {
+      await window.ArcadeCloud.saveCoupons(coupons);
+    } catch (error) {
+      signedInUser = null;
+      throw error;
+    }
+  }
+
+  localStorage.setItem(CLOUD_OWNER_KEY, session.user.id);
+  localStorage.removeItem(GUEST_STATE_KEY);
+  $('#auth-screen').hidden = true;
+  $('#main-app').hidden = false;
+  $('#account-action').textContent = 'Sign out';
+  $('#account-action').title = `Signed in as ${session.user.email || 'your account'}`;
+  $('#auth-message').textContent = '';
+}
+
+function updateAuthLabels() {
+  const signingUp = authMode === 'signup';
+  $('#auth-title').textContent = signingUp ? 'Make a little account.' : 'Your pocket, wherever you go.';
+  $('#auth-submit').textContent = signingUp ? 'Create account ♡' : 'Sign in ♡';
+  $('#auth-password').autocomplete = signingUp ? 'new-password' : 'current-password';
+  $('#auth-switch-copy').textContent = signingUp ? 'Already have an account?' : 'New here?';
+  $('#auth-switch').textContent = signingUp ? 'Sign in' : 'Create an account';
+}
+
+$('#auth-switch').addEventListener('click', () => {
+  authMode = authMode === 'signin' ? 'signup' : 'signin';
+  updateAuthLabels();
+  $('#auth-message').textContent = '';
+});
+
+$('#auth-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('#auth-submit');
+  const email = $('#auth-email').value.trim();
+  const password = $('#auth-password').value;
+  button.disabled = true;
+  $('#auth-message').textContent = authMode === 'signup' ? 'Creating your account…' : 'Signing in…';
+
+  try {
+    if (authMode === 'signup') {
+      const result = await window.ArcadeCloud.signUp(email, password);
+      if (!result.access_token) {
+        $('#auth-password').value = '';
+        $('#auth-message').textContent = 'Check your email and confirm your account. Then come back here and sign in.';
+        return;
+      }
+      await openForAccount(await window.ArcadeCloud.currentSession());
+      return;
+    }
+
+    const session = await window.ArcadeCloud.signIn(email, password);
+    await openForAccount(session);
+  } catch (error) {
+    $('#auth-message').textContent = error.message || 'Could not connect. Please try again.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('#auth-back').addEventListener('click', () => {
+  $('#auth-screen').hidden = true;
+  $('#main-app').hidden = false;
+  $('#auth-message').textContent = '';
+});
+
+$('#account-action').addEventListener('click', async () => {
+  if (!signedInUser) {
+    showAuth();
+    $('#auth-email').focus();
+    return;
+  }
+
+  try {
+    await window.ArcadeCloud.signOut();
+  } catch (error) {
+    toast(`Signed out on this device. ${error.message}`);
+  }
+  signedInUser = null;
+  state = Store.save(localStorage, { ...state, coupons: [], activeTimerId: null });
+  localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
+  activeTimerId = null;
+  $('#auth-password').value = '';
+  $('#account-action').textContent = 'Log in';
+  $('#account-action').title = 'Sign in to sync your coupons';
+  refresh();
+  toast('Signed out. You can keep playing here, or log in to sync coupons.');
+});
 
 function refresh() {
   if (!state) return;
@@ -211,6 +363,13 @@ function renderCoupons() {
     const quantity = group.length;
     const stackClass = quantity > 2 ? ' stacked stacked-many' : quantity > 1 ? ' stacked' : '';
     const card = element('article', `coupon${coupon.usedAt ? ' used' : ''}${stackClass}`);
+    // Each ticket behind the front one has its own paper and detachable stub.
+    for (let layerIndex = 0; layerIndex < Math.min(quantity - 1, 2); layerIndex++) {
+      const layer = element('div', `coupon-layer${layerIndex ? ' coupon-layer-deep' : ''}`);
+      layer.setAttribute('aria-hidden', 'true');
+      layer.append(element('span', 'coupon-layer-main'), element('span', 'coupon-layer-stub'));
+      card.append(layer);
+    }
     if (quantity > 1) {
       const badge = element('span', 'coupon-quantity', `×${quantity}`);
       badge.setAttribute('aria-label', `${quantity} matching coupons`);
@@ -517,3 +676,9 @@ window.addEventListener('storage', event => {
 
 refresh();
 navigate('play');
+
+window.ArcadeCloud.currentSession().then(session => {
+  return session ? openForAccount(session) : null;
+}).catch(error => {
+  toast(`Could not reconnect to your account. Your local arcade is ready; log in to sync: ${error.message}`);
+});

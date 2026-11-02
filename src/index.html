@@ -5,15 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ifyxpqnifnqrwjupinfv.supabase.co; object-src 'none'; base-uri 'none'"
     >
     <title>Little Love Arcade</title>
     <link rel="stylesheet" href="style.css">
+    <script src="supabase.js" defer></script>
     <script src="ArcadeStore.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
     <div class="shell">
+      <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title" hidden>
+        <div class="auth-card">
+          <span class="brand-icon" aria-hidden="true"></span>
+          <span class="eyebrow">LITTLE LOVE ARCADE</span>
+          <h1 id="auth-title">Your pocket, wherever you go.</h1>
+          <p class="auth-intro">Sign in to keep your coupons safe and in sync.</p>
+          <form id="auth-form">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+            <button class="primary" id="auth-submit" type="submit">Sign in ♡</button>
+          </form>
+          <p class="auth-switch"><span id="auth-switch-copy">New here?</span> <button id="auth-switch" class="text-button" type="button">Create an account</button></p>
+          <button class="text-button auth-back" id="auth-back" type="button">Back to the machine</button>
+          <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <div id="main-app">
       <header>
         <a class="brand" href="#play">
           <span class="brand-icon">♡</span>
@@ -38,6 +59,7 @@
         >
           ✿
         </button>
+        <button class="account-button" id="account-action" type="button">Log in</button>
       </header>
 
       <main>
@@ -151,6 +173,7 @@
         <span>A tiny arcade for a very special person.</span>
         <span>ALWAYS A WINNER ♡</span>
       </footer>
+      </div>
     </div>
 
     <dialog id="prize-dialog">
