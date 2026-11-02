@@ -159,15 +159,9 @@
         </section>
 
         <section id="collection" class="page" hidden>
-          <div class="intro">
-            <span class="eyebrow">LITTLE PROMISES, READY TO KEEP</span>
-            <h1>Your pocketful of happy<span class="pink">.</span></h1>
-            <p>A little time together, tucked into every ticket.</p>
-          </div>
-
           <div class="collection-toolbar">
             <div class="filters" aria-label="Filter coupons">
-              <button class="filter active" data-filter="ready">Ready to use</button>
+              <button class="filter" data-filter="ready">Ready to use</button>
               <button class="filter" data-filter="used">Used with love</button>
               <button class="filter" data-filter="all">All coupons</button>
             </div>
@@ -199,7 +193,6 @@
               <button class="pixel-button danger-button" id="delete-data-open" type="button">Delete arcade data</button>
               <button class="text-button" id="profile-sign-out" type="button">Sign out</button>
             </div>
-            <p class="fine profile-delete-note">Deleting arcade data clears your coupons and saved rewards. Your sign-in account stays active.</p>
           </div>
         </section>
 
@@ -243,6 +236,17 @@
       <p>Show your person this ticket, then mark it used when you enjoy your reward.</p>
       <button class="primary" id="confirm-redeem">Yes, redeem my coupon ♡</button>
       <button class="text-button" data-close="redeem-dialog">Save it for later</button>
+    </dialog>
+
+    <dialog id="delete-coupon-dialog" class="danger-dialog">
+      <button class="dialog-close" data-close="delete-coupon-dialog" aria-label="Close">×</button>
+      <span class="eyebrow">ARE YOU SURE?</span>
+      <h2>Delete this coupon?</h2>
+      <p id="delete-coupon-title"></p>
+      <p id="delete-coupon-copy"></p>
+      <p id="delete-coupon-message" role="alert"></p>
+      <button class="pixel-button danger-button" id="delete-coupon-confirm" type="button">Delete coupon</button>
+      <button class="text-button" data-close="delete-coupon-dialog" type="button">Keep coupon</button>
     </dialog>
 
     <dialog id="settings-dialog">

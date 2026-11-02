@@ -7,8 +7,9 @@ let state;
 let signedInUser = null;
 let authMode = 'signin';
 let busy = false;
-let filter = 'ready';
+let filter = 'all';
 let pendingId = null;
+let pendingDeleteId = null;
 let editingRewardIndex = null;
 let activeTimerId = null;
 let toastTimer;
@@ -394,6 +395,37 @@ $('#delete-data-confirm').addEventListener('click', async () => {
   }
 });
 
+$('#delete-coupon-confirm').addEventListener('click', async () => {
+  const couponId = pendingDeleteId;
+  const button = $('#delete-coupon-confirm');
+  if (!couponId || !state) return;
+
+  button.disabled = true;
+  $('#delete-coupon-message').textContent = 'Deleting this coupon…';
+  try {
+    if (signedInUser) await window.ArcadeCloud.deleteCoupon(couponId);
+
+    const nextCoupons = state.coupons.filter(coupon => coupon.id !== couponId);
+    commit({
+      ...state,
+      coupons: nextCoupons,
+      activeTimerId: state.activeTimerId === couponId ? null : state.activeTimerId
+    });
+    if (activeTimerId === couponId) activeTimerId = null;
+    $('#delete-coupon-dialog').close();
+    toast('Coupon deleted.');
+  } catch (error) {
+    $('#delete-coupon-message').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('#delete-coupon-dialog').addEventListener('close', () => {
+  pendingDeleteId = null;
+  $('#delete-coupon-message').textContent = '';
+});
+
 document.querySelectorAll('[data-page]').forEach(button => {
   button.addEventListener('click', () => navigate(button.dataset.page));
 });
@@ -555,6 +587,21 @@ function renderCoupons() {
       badge.setAttribute('aria-label', `${quantity} matching coupons`);
       card.append(badge);
     }
+    const deleteButton = element('button', 'coupon-delete', '×');
+    deleteButton.type = 'button';
+    deleteButton.setAttribute('aria-label', `Delete ${coupon.title}${quantity > 1 ? ', one of ' + quantity : ''}`);
+    deleteButton.title = 'Delete this coupon';
+    deleteButton.addEventListener('click', event => {
+      event.stopPropagation();
+      pendingDeleteId = coupon.id;
+      $('#delete-coupon-title').textContent = coupon.title;
+      $('#delete-coupon-copy').textContent = quantity > 1
+        ? `Delete one of your ${quantity} matching coupons? The other copies will stay in your pocket.`
+        : 'This coupon will be removed from your pocket.';
+      $('#delete-coupon-message').textContent = '';
+      $('#delete-coupon-dialog').showModal();
+    });
+    deleteButton.addEventListener('keydown', event => event.stopPropagation());
     const content = element('div', 'coupon-main');
     content.append(
       element('div', 'coupon-top', 'LITTLE LOVE COUPON  ✦'),
@@ -571,6 +618,7 @@ function renderCoupons() {
     );
     const dateLabel = coupon.usedAt ? 'Enjoyed' : 'Collected';
     bottom.append(element('span', '', `${dateLabel} ${date}`));
+    const actions = element('div', 'coupon-actions');
 
     if (coupon.usedAt) {
       card.append(element('span', 'used-stamp', 'USED'));
@@ -589,7 +637,8 @@ function renderCoupons() {
           toggleTear();
         }
       });
-      bottom.append(element('span', '', 'With love ♡'));
+      actions.append(deleteButton);
+      bottom.append(element('span', '', 'With love ♡'), actions);
     } else {
       const redeemButton = element('button', 'redeem-button', quantity > 1 ? 'Redeem 1 ↗' : 'Redeem ↗');
       redeemButton.addEventListener('click', () => {
@@ -599,7 +648,8 @@ function renderCoupons() {
           : coupon.title;
         $('#redeem-dialog').showModal();
       });
-      bottom.append(redeemButton);
+      actions.append(redeemButton, deleteButton);
+      bottom.append(actions);
     }
 
     content.append(bottom);

@@ -169,8 +169,19 @@
     });
   }
 
+  async function deleteCoupon(couponId) {
+    const active = await currentSession();
+    if (!active?.user?.id) throw new Error('Please sign in again to delete this coupon.');
+    if (!couponId) throw new Error('This coupon could not be identified. Please refresh and try again.');
+    await request(`/rest/v1/coupons?id=eq.${encodeURIComponent(couponId)}&user_id=eq.${encodeURIComponent(active.user.id)}`, {
+      method: 'DELETE',
+      token: active.access_token,
+      headers: { Prefer: 'return=minimal' }
+    });
+  }
+
   root.ArcadeCloud = {
     signUp, signIn, signOut, currentSession, listCoupons, saveCoupons,
-    updateUsername, updateProfileData, changePassword, deleteCoupons
+    updateUsername, updateProfileData, changePassword, deleteCoupons, deleteCoupon
   };
 })(globalThis);
