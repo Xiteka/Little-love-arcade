@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>Golden star pixel prize orb</title>
+  <defs><clipPath id="shell"><path d="M11 3h10v1h4v2h2v3h2v4h1v6h-1v4h-2v3h-2v2h-4v1H11v-1H7v-2H5v-3H3V13h1V9h2V6h2V4h3z"/></clipPath></defs>
+  <path fill="#30344e" d="M11 1h10v1h4v2h3v3h2v4h1v10h-1v4h-2v3h-3v2h-4v1H11v-1H7v-2H4v-3H2v-4H1V11h1V7h2V4h3V2h4z"/>
+  <g clip-path="url(#shell)">
+    <path fill="#ffb326" d="M11 3h10v1h4v2h2v3h2v4h1v6h-1v4h-2v3h-2v2h-4v1H11v-1H7v-2H5v-3H3V13h1V9h2V6h2V4h3z"/>
+    <path fill="#d76223" d="M23 4h7v26H4v-7h3v3h14v-2h4V10h-2z"/>
+    <path fill="#f18120" d="M26 8h3v16h-3v3h-5v2H10v-2h12v-4h4z"/>
+    <path fill="#ffd34d" d="M9 4h12v2H11v2H8v4H5v7H3V11h2V7h4z"/>
+    <path fill="#fff0a2" d="M9 6h3v4h-2v2H6V9h1V7h2z"/>
+    <path fill="#9f3440" d="M15 9h2v3h2v2h5v2h-3v2h-2v5h-2v-2h-2v-1h-2v2h-2v1H9v-4h2v-2H8v-3h5v-2h2z"/>
+    <path fill="#d14a32" d="M15 12h2v4h4v1h-3v3h-2v-2h-3v2h-1v-4h-1v-1h4z"/>
+    <path fill="#ffdc77" d="M8 24h2v1H8zM21 7h2v2h-2z"/>
+  </g>
+</svg>

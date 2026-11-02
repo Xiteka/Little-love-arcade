@@ -206,8 +206,16 @@ function renderCoupons() {
     return;
   }
 
-  coupons.forEach(coupon => {
-    const card = element('article', `coupon${coupon.usedAt ? ' used' : ''}`);
+  Store.groupCoupons(coupons).forEach(group => {
+    const coupon = group[0];
+    const quantity = group.length;
+    const stackClass = quantity > 2 ? ' stacked stacked-many' : quantity > 1 ? ' stacked' : '';
+    const card = element('article', `coupon${coupon.usedAt ? ' used' : ''}${stackClass}`);
+    if (quantity > 1) {
+      const badge = element('span', 'coupon-quantity', `×${quantity}`);
+      badge.setAttribute('aria-label', `${quantity} matching coupons`);
+      card.append(badge);
+    }
     const content = element('div', 'coupon-main');
     content.append(
       element('div', 'coupon-top', 'LITTLE LOVE COUPON  ✦'),
@@ -229,7 +237,7 @@ function renderCoupons() {
       card.append(element('span', 'used-stamp', 'USED'));
       card.tabIndex = 0;
       card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `${coupon.title}, used coupon. Click to tear off the barcode stub.`);
+      card.setAttribute('aria-label', `${coupon.title}, ${quantity} used ${quantity === 1 ? 'coupon' : 'coupons'}. Click to tear off the barcode stub.`);
       card.setAttribute('aria-pressed', 'false');
       const toggleTear = () => {
         const open = card.classList.toggle('ripped');
@@ -244,10 +252,12 @@ function renderCoupons() {
       });
       bottom.append(element('span', '', 'With love ♡'));
     } else {
-      const redeemButton = element('button', 'redeem-button', 'Redeem ↗');
+      const redeemButton = element('button', 'redeem-button', quantity > 1 ? 'Redeem 1 ↗' : 'Redeem ↗');
       redeemButton.addEventListener('click', () => {
         pendingId = coupon.id;
-        $('#redeem-name').textContent = coupon.title;
+        $('#redeem-name').textContent = quantity > 1
+          ? `${coupon.title} · 1 of ${quantity} available`
+          : coupon.title;
         $('#redeem-dialog').showModal();
       });
       bottom.append(redeemButton);

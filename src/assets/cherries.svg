@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 52" shape-rendering="crispEdges">
+  <title>Two shiny pixel cherries with joined stems and a leaf</title>
+  <defs>
+    <g id="cherry">
+      <path fill="#783343" d="M9 2h5v2h4V2h5v1h4v3h3v4h1v11h-2v5h-3v3h-5v2H11v-1H7v-2H4v-4H2v-4H1V11h2V7h3V4h3z"/>
+      <path fill="#ec414f" d="M9 4h4v2h6V4h4v1h3v3h2v4h1v9h-2v4h-3v3h-4v1H11v-1H8v-2H5v-4H4V12h1V9h2V6h2z"/>
+      <path fill="#ce283f" d="M25 7h2v5h2v9h-2v4h-3v3h-4v1H11v-2h9v-3h4v-5h1z"/>
+      <path fill="#ff7f85" d="M9 4h4v2h6V4h4v2h3v3h-4v2h-5v1h-5V9H8V7H6V6h3z"/>
+      <path fill="#ffb2aa" d="M9 4h3v1h-3zM20 5h3v2h-3z"/>
+      <path fill="#fff1d9" d="M8 8h2v2h2v2h-2v2H8v-2H6v-2h2z"/>
+      <path fill="#f78a8c" d="M24 19h2v3h-2v3h-4v1h-3v-2h4v-2h3z"/>
+      <path fill="#9f3443" d="M13 5h7v2h-2v1h-4V7h-1z"/>
+    </g>
+  </defs>
+  <!-- Both stems share a junction above the two fruit. -->
+  <path fill="#744546" d="M26 6h3v4h-3v4h-3v4h-3v4h-3v-5h3v-4h3V9h3zM27 6h3v8h3v5h3v5h4v4h-3v-3h-4v-5h-3v-5h-3z"/>
+  <path fill="#ad6a56" d="M27 7h1v3h-2v3h-1v-2h1V9h1zM29 12h1v3h3v2h-1v-1h-3z"/>
+  <path fill="#744546" d="M23 4h10v2H23z"/>
+  <!-- A small stepped leaf above the junction. -->
+  <path fill="#395f4e" d="M28 4V2h4V0h9v3h-2v3h-5v2h-6z"/>
+  <path fill="#76a36a" d="M30 4V3h4V1h5v1h-3v2h-3v2h-3z"/>
+  <path fill="#b0c684" d="M31 4h3V3h3v1h-2v1h-4z"/>
+  <use href="#cherry" x="0" y="16"/>
+  <use href="#cherry" x="22" y="20"/>
+</svg>

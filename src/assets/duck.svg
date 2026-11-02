@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>Cream pixel duck prize</title>
+  <!-- Little orange legs and webbed feet. -->
+  <path fill="#e78525" d="M11 24h3v4h2v2h-5v1H9v-3h2zM23 23h2v6h2v2h-5v1h-3v-3h2v-2h2z"/>
+  <path fill="#ffb538" d="M12 25h1v3h2v1h-4v1h-1v-2h2zM23 25h1v4h2v1h-4v1h-2v-2h2v-2h1z"/>
+  <!-- Raised tail and a plump feathered body. -->
+  <path fill="#e6c9a7" d="M11 12h10v1h4v-2h5v8h-1v3h-2v2h-4v2h-3v1h-7v-1H9v-2H6v-2H4v-6h1v-2h3v-1h3z"/>
+  <path fill="#f9e9d8" d="M11 12h10v1h5v-1h3v6h-1v3h-2v2h-3v2H12v-1H8v-2H5v-6h1v-2h5z"/>
+  <path fill="#fff5e9" d="M10 13h10v1h4v2h2v5h-2v2H10v-1H7v-2H5v-4h2v-2h3z"/>
+  <path fill="#fcefe3" d="M12 15h9v1h3v2h2v3h-3v2H12v-1H9v-4h1v-2h2z"/>
+  <path fill="#efd5b8" d="M26 12h2v7h-1v3h-3v2H13v1h9v-2h3v-2h1z"/>
+  <path fill="#fffaf0" d="M8 14h3v1H8v2H6v3H5v-4h2v-1h1z"/>
+  <!-- Soft round head with a single dark eye. -->
+  <path fill="#e9cdb0" d="M13 1h3v1h3v1h2v2h1v6h-1v3H11v-2H8V6h1V4h2V2h2z"/>
+  <path fill="#fff3e5" d="M13 2h4v1h2v2h2v5h-1v2H10V9H9V6h1V4h3z"/>
+  <path fill="#fffaf2" d="M13 2h2v2h-3v2h-2V5h1V3h2z"/>
+  <path fill="#f0d8bd" d="M20 6h1v5h-2v2h-6v-1h5v-2h2z"/>
+  <path fill="#27272e" d="M17 6h2v3h-2z"/>
+  <!-- Wide bill, with a brighter upper surface. -->
+  <path fill="#dd7c1d" d="M3 7h9v1h4v3h-2v1H5v-1H3z"/>
+  <path fill="#ffad2e" d="M3 7h8v1h3v2h-2v1H5v-1H3z"/>
+  <path fill="#ffc14c" d="M3 7h7v1H4v2H3z"/>
+</svg>

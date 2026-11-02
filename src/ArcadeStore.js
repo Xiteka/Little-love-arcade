@@ -96,7 +96,18 @@
     };
   }
 
-  const api = { KEY, defaults, validate, read, save, draw, redeem };
+  // Group the display only: every earned coupon keeps its own ID and dates.
+  function groupCoupons(coupons) {
+    const groups = new Map();
+    for (const coupon of coupons) {
+      const key = JSON.stringify([coupon.title, coupon.description, Boolean(coupon.usedAt)]);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(coupon);
+    }
+    return [...groups.values()];
+  }
+
+  const api = { KEY, defaults, validate, read, save, draw, redeem, groupCoupons };
   if (typeof module !== 'undefined') {
     module.exports = api;
   } else {

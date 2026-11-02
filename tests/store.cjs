@@ -28,3 +28,39 @@ test('storage failure does not mutate prior state', () => {
   assert.throws(()=>S.save({setItem:()=>{throw Error('full')}},next));
   assert.equal(state.coupons.length,0);
 });
+
+test('matching coupon copies form stacks without mixing descriptions or used status', () => {
+  const first = Object.freeze({
+    id: 'a', title: 'A little massage', description: '10 minutes together',
+    createdAt: now, usedAt: null
+  });
+  const second = Object.freeze({ ...first, id: 'b' });
+  const used = Object.freeze({ ...first, id: 'c', usedAt: now });
+  const differentReward = Object.freeze({ ...first, id: 'd', description: '20 minutes together' });
+  const coupons = Object.freeze([first, differentReward, second, used]);
+  const groups = S.groupCoupons(coupons);
+
+  assert.deepEqual(groups.map(group => group.map(coupon => coupon.id)), [['a', 'b'], ['d'], ['c']]);
+  assert.equal(groups[0][0], first);
+  assert.equal(coupons.length, 4);
+  assert.deepEqual(S.groupCoupons([]), []);
+});
+
+test('redeeming from a stack uses just one copy and preserves the other saved coupons', () => {
+  let state = S.defaults();
+  for (const id of ['a', 'b', 'c']) state = S.draw(state, 0, id, now);
+  const stack = S.groupCoupons(state.coupons)[0];
+  const next = S.redeem(state, stack[0].id, now);
+  const readyGroups = S.groupCoupons(next.coupons.filter(coupon => !coupon.usedAt));
+  const usedGroups = S.groupCoupons(next.coupons.filter(coupon => coupon.usedAt));
+
+  assert.equal(readyGroups.length, 1);
+  assert.equal(readyGroups[0].length, 2);
+  assert.equal(usedGroups[0].length, 1);
+  assert.equal(next.coupons.length, 3);
+  assert.equal(state.coupons.filter(coupon => !coupon.usedAt).length, 3);
+  let saved;
+  const storage = { setItem: (_key, value) => { saved = value; }, getItem: () => saved };
+  S.save(storage, next);
+  assert.deepEqual(S.read(storage), next);
+});

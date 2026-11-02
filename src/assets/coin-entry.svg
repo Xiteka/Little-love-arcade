@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 18" shape-rendering="crispEdges">
+  <title>Pixel arcade coin-entry slot</title>
+  <path fill="#8e77a5" d="M3 16h10v2H3z"/>
+  <path fill="#675376" d="M2 0h10v1h1v15h-1v1H2v-1H1V1h1z"/>
+  <path fill="#b29ac6" d="M3 2h8v13H3z"/>
+  <path fill="#edd6e7" d="M3 1h8v1H3zM2 2h1v13H2z"/>
+  <path fill="#947ca5" d="M4 3h6v11H4z"/>
+  <path fill="#5d496b" d="M6 4h2v9H6z"/>
+  <path fill="#e0c5dd" d="M5 4h1v9H5z"/>
+  <path fill="#675376" d="M8 4h1v9H8z"/>
+  <path fill="#f0d699" d="M5 15h4v1H5z"/>
+</svg>
