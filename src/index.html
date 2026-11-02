@@ -64,6 +64,14 @@
           >
             ✿
           </button>
+          <button class="settings-button calendar-open" data-page="calendar" type="button" aria-label="Open calendar" title="Calendar">
+            <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
+              <path fill="currentColor" d="M4 2h3v3h10V2h3v3h2v17H2V5h2z"/>
+              <path fill="#f0deed" d="M5 8h14v11H5z"/>
+              <path fill="#d783ad" d="M4 6h16v2H4z"/>
+              <path fill="#434b74" d="M7 10h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zM7 14h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/>
+            </svg>
+          </button>
           <button class="account-button" id="account-action" type="button" aria-label="Log in">
             <span class="login-label">Log in</span>
             <span class="profile-icon" aria-hidden="true"><img id="header-avatar-image" alt="" hidden></span>
@@ -78,7 +86,13 @@
               <div class="marquee"><span>✦</span> THE LOVE MACHINE <span>✦</span></div>
 
               <div class="glass">
-                <div class="glass-label">EVERY PLAY IS A WIN</div>
+                <div class="glass-label" aria-live="polite">
+                  <span class="machine-date-row">
+                    <span id="machine-day-number"></span>
+                    <span id="machine-month-name"></span>
+                  </span>
+                  <span id="machine-special-day" hidden></span>
+                </div>
                 <div class="rail"></div>
 
                 <div class="claw" id="claw">
@@ -169,6 +183,54 @@
           </div>
 
           <div id="coupons" class="coupons"></div>
+        </section>
+
+        <section id="calendar" class="page" hidden>
+          <div class="calendar-heading">
+            <h1>Our calendar<span class="pink">.</span></h1>
+          </div>
+          <div class="calendar-layout">
+            <section class="calendar-panel" aria-label="Calendar">
+              <div class="calendar-controls">
+                <button class="calendar-month-button" id="calendar-previous" type="button" aria-label="Previous month">‹</button>
+                <h2 id="calendar-month"></h2>
+                <button class="calendar-month-button" id="calendar-next" type="button" aria-label="Next month">›</button>
+              </div>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+              <div class="calendar-days" id="calendar-days" role="grid" aria-label="Days of the month"></div>
+              <div class="calendar-legend">
+                <span><i class="legend-special"></i> Special date</span>
+                <span><i class="legend-coupon"></i> Coupon used</span>
+              </div>
+            </section>
+
+          </div>
+
+          <dialog id="calendar-day-dialog" class="calendar-day-dialog">
+            <button class="dialog-close" data-close="calendar-day-dialog" aria-label="Close">×</button>
+            <section class="calendar-day-panel" aria-labelledby="calendar-selected-date">
+              <span class="eyebrow">THIS DAY</span>
+              <h2 id="calendar-selected-date"></h2>
+              <div id="calendar-special-list" class="calendar-special-list"></div>
+              <form id="calendar-mark-form" class="calendar-mark-form" hidden>
+                <label for="calendar-mark-date">Date</label>
+                <input id="calendar-mark-date" type="date" required>
+                <label for="calendar-mark-title">Special occasion</label>
+                <div class="calendar-mark-row">
+                  <input id="calendar-mark-title" type="text" maxlength="60" placeholder="e.g. Our anniversary" required>
+                  <button class="pixel-button" type="submit">Add date</button>
+                </div>
+                <p id="calendar-message" role="status" aria-live="polite"></p>
+              </form>
+              <div class="calendar-coupons">
+                <h3>Coupons used</h3>
+                <div id="calendar-used-coupons"></div>
+              </div>
+              <button class="pixel-button calendar-edit-toggle" id="calendar-edit-toggle" type="button">Edit this day</button>
+            </section>
+          </dialog>
         </section>
 
         <section id="profile" class="page" hidden>

@@ -13,7 +13,8 @@
         description: 'Your favorite spot. My lap, all yours.'
       }
     ],
-    coupons: []
+    coupons: [],
+    specialDates: []
   });
 
   function validate(state) {

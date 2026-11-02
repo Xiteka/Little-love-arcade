@@ -2,6 +2,13 @@ const $ = selector => document.querySelector(selector);
 const Store = window.ArcadeStore;
 const CLOUD_OWNER_KEY = 'little-love-arcade-cloud-owner';
 const GUEST_STATE_KEY = 'little-love-arcade-guest-state';
+const recurringSpecialDates = [
+  { id: 'annual-valentines-day', monthDay: '02-14', title: 'Valentine’s Day', recurring: true },
+  { id: 'annual-white-day', monthDay: '03-14', title: 'White Day', recurring: true },
+  { id: 'annual-anniversary', monthDay: '10-14', title: 'Our anniversary', recurring: true },
+  { id: 'annual-girlfriend-birthday', monthDay: '11-23', title: 'Stini Birthday <3', recurring: true },
+  { id: 'annual-christmas', monthDay: '12-24', title: 'Christmas', recurring: true }
+];
 
 let state;
 let signedInUser = null;
@@ -14,6 +21,9 @@ let editingRewardIndex = null;
 let activeTimerId = null;
 let toastTimer;
 let timerInterval = null;
+let calendarViewDate = new Date();
+let selectedCalendarDate = localDateKey(new Date());
+let calendarEditing = false;
 
 function toast(message) {
   $('#toast').textContent = message;
@@ -82,17 +92,69 @@ function mergeCoupons(remoteRows, localCoupons) {
   return [...byId.values()].sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
 }
 
+function localDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function normalizeSpecialDates(values) {
+  if (!Array.isArray(values)) return [];
+  return values.filter(mark =>
+    mark && typeof mark.id === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(mark.date) &&
+    Number.isFinite(Date.parse(`${mark.date}T00:00:00`)) &&
+    typeof mark.title === 'string' && mark.title.trim()
+  ).map(mark => ({ id: mark.id, date: mark.date, title: mark.title.trim().slice(0, 60) }));
+}
+
+function mergeSpecialDates(remoteDates, localDates) {
+  const marks = new Map();
+  [...normalizeSpecialDates(remoteDates), ...normalizeSpecialDates(localDates)].forEach(mark => {
+    if (!marks.has(mark.id)) marks.set(mark.id, mark);
+  });
+  return [...marks.values()].sort((left, right) => left.date.localeCompare(right.date));
+}
+
+function specialDatesForDate(dateKey, customDates = normalizeSpecialDates(state?.specialDates)) {
+  const monthDay = dateKey.slice(5);
+  return [
+    ...customDates.filter(mark => mark.date === dateKey),
+    ...recurringSpecialDates.filter(mark => mark.monthDay === monthDay)
+  ];
+}
+
+function renderMachineDate() {
+  const now = new Date();
+  $('#machine-day-number').textContent = String(now.getDate());
+  $('#machine-month-name').textContent = now.toLocaleDateString('en-US', {
+    month: 'short'
+  }).toUpperCase();
+  const specialTitles = specialDatesForDate(localDateKey(now)).map(mark => mark.title);
+  const specialLabel = $('#machine-special-day');
+  specialLabel.textContent = specialTitles.join(' · ');
+  specialLabel.hidden = specialTitles.length === 0;
+}
+
 async function openForAccount(session) {
   const localState = Store.read(localStorage);
   const savedGuestState = localStorage.getItem(GUEST_STATE_KEY);
   const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
+  const guestState = savedGuestState ? Store.validate(JSON.parse(savedGuestState)) : null;
   const guestCoupons = savedGuestState
-    ? Store.validate(JSON.parse(savedGuestState)).coupons
+    ? guestState.coupons
     : previousOwner ? [] : localState.coupons;
+  const localCalendarState = previousOwner === session.user.id ? localState : (guestState || localState);
+  const localSpecialDates = previousOwner && previousOwner !== session.user.id
+    ? []
+    : normalizeSpecialDates(localCalendarState.specialDates);
+  const remoteSpecialDates = normalizeSpecialDates(session.user.user_metadata?.calendar_dates);
+  const specialDates = mergeSpecialDates(remoteSpecialDates, localSpecialDates);
   const remoteRows = await window.ArcadeCloud.listCoupons();
   const coupons = mergeCoupons(remoteRows, guestCoupons);
 
-  state = Store.save(localStorage, { ...localState, coupons });
+  state = Store.save(localStorage, { ...localState, coupons, specialDates });
   signedInUser = session.user;
   activeTimerId = state.activeTimerId || null;
   refresh();
@@ -103,6 +165,14 @@ async function openForAccount(session) {
     } catch (error) {
       signedInUser = null;
       throw error;
+    }
+  }
+
+  if (localSpecialDates.some(mark => !remoteSpecialDates.some(remote => remote.id === mark.id))) {
+    try {
+      signedInUser = await window.ArcadeCloud.updateProfileData({ calendar_dates: specialDates });
+    } catch (error) {
+      toast(`Your special dates are saved on this device, but cloud sync needs attention: ${error.message}`);
     }
   }
 
@@ -187,7 +257,7 @@ $('#profile-sign-out').addEventListener('click', async () => {
     toast(`Signed out on this device. ${error.message}`);
   }
   signedInUser = null;
-  state = Store.save(localStorage, { ...state, coupons: [], activeTimerId: null });
+  state = Store.save(localStorage, { ...state, coupons: [], specialDates: [], activeTimerId: null });
   localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
   activeTimerId = null;
   $('#auth-password').value = '';
@@ -207,11 +277,14 @@ function refresh() {
   renderRecentCoupons();
   renderCoupons();
   renderInfo();
+  renderCalendar();
+  renderMachineDate();
 }
 
 function navigate(page) {
   if (page === 'timer') showActiveTimer();
   if (page === 'profile') renderProfile();
+  if (page === 'calendar') renderCalendar();
 
   document.querySelectorAll('.page').forEach(element => {
     element.hidden = element.id !== page;
@@ -269,6 +342,179 @@ function renderInfo() {
   $('#info-total-time').textContent = formatTotalTime(allTime);
   $('#info-used-time').textContent = formatTotalTime(enjoyedTime);
 }
+
+function renderCalendar() {
+  if (!state || !$('#calendar-days')) return;
+
+  const year = calendarViewDate.getFullYear();
+  const month = calendarViewDate.getMonth();
+  $('#calendar-month').textContent = calendarViewDate.toLocaleDateString(undefined, {
+    month: 'long', year: 'numeric'
+  });
+
+  const todayKey = localDateKey(new Date());
+  const firstDay = new Date(year, month, 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const gridStart = new Date(year, month, 1 - mondayOffset);
+  const markedDates = normalizeSpecialDates(state.specialDates);
+  const usedCoupons = state.coupons.filter(coupon => coupon.usedAt && Number.isFinite(Date.parse(coupon.usedAt)));
+  const usedDates = new Set(usedCoupons.map(coupon => localDateKey(new Date(coupon.usedAt))));
+  const days = $('#calendar-days');
+  days.replaceChildren();
+
+  for (let index = 0; index < 42; index += 1) {
+    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
+    const key = localDateKey(date);
+    const special = specialDatesForDate(key, markedDates).length > 0;
+    const hasCoupon = usedDates.has(key);
+    const classes = [
+      'calendar-day',
+      date.getMonth() !== month ? 'outside-month' : '',
+      key === todayKey ? 'today' : '',
+      key === selectedCalendarDate ? 'selected' : '',
+      special ? 'special-date' : '',
+      hasCoupon ? 'coupon-date' : ''
+    ].filter(Boolean).join(' ');
+    const day = element('button', classes, String(date.getDate()));
+    day.type = 'button';
+    day.setAttribute('role', 'gridcell');
+    day.setAttribute('aria-selected', String(key === selectedCalendarDate));
+    const labels = [date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })];
+    if (special) labels.push('special date');
+    if (hasCoupon) labels.push('coupon used');
+    day.setAttribute('aria-label', labels.join(', '));
+    day.addEventListener('click', () => {
+      selectedCalendarDate = key;
+      calendarEditing = false;
+      $('#calendar-mark-date').value = key;
+      $('#calendar-message').textContent = '';
+      renderCalendar();
+      $('#calendar-day-dialog').showModal();
+    });
+    days.append(day);
+  }
+
+  const selectedDate = new Date(`${selectedCalendarDate}T00:00:00`);
+  $('#calendar-selected-date').textContent = selectedDate.toLocaleDateString(undefined, {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+  });
+  $('#calendar-mark-date').value = selectedCalendarDate;
+
+  const specialList = $('#calendar-special-list');
+  specialList.replaceChildren();
+  const selectedMarks = specialDatesForDate(selectedCalendarDate, markedDates);
+  $('#calendar-mark-form').hidden = !calendarEditing;
+  $('#calendar-edit-toggle').textContent = calendarEditing ? 'Done editing' : 'Edit this day';
+  if (!selectedMarks.length) {
+    specialList.append(element('p', 'calendar-empty-note', 'No special date marked yet.'));
+  }
+  selectedMarks.forEach(mark => {
+    const item = element('div', 'calendar-special-item');
+    const title = element('span', '', mark.title);
+    const remove = element('button', 'calendar-special-remove', '×');
+    remove.type = 'button';
+    remove.hidden = !calendarEditing || mark.recurring;
+    remove.setAttribute('aria-label', `Remove ${mark.title}`);
+    remove.addEventListener('click', () => {
+      saveSpecialDates(markedDates.filter(candidate => candidate.id !== mark.id), 'Special date removed.');
+    });
+    item.append(title, remove);
+    specialList.append(item);
+  });
+
+  const usedOnSelectedDate = usedCoupons.filter(coupon => localDateKey(new Date(coupon.usedAt)) === selectedCalendarDate);
+  const couponsList = $('#calendar-used-coupons');
+  couponsList.replaceChildren();
+  if (!usedOnSelectedDate.length) {
+    couponsList.append(element('p', '', 'No coupons used on this date yet.'));
+    return;
+  }
+  const list = element('div', 'calendar-used-list');
+  usedOnSelectedDate.forEach(coupon => {
+    const item = element('div', 'calendar-used-item');
+    const title = element('span', '', coupon.title);
+    const time = element('small', '', new Date(coupon.usedAt).toLocaleTimeString(undefined, {
+      hour: 'numeric', minute: '2-digit'
+    }));
+    item.append(title, time);
+    list.append(item);
+  });
+  couponsList.append(list);
+}
+
+$('#calendar-edit-toggle').addEventListener('click', () => {
+  calendarEditing = !calendarEditing;
+  $('#calendar-message').textContent = '';
+  renderCalendar();
+  if (calendarEditing) $('#calendar-mark-title').focus();
+});
+
+$('#calendar-day-dialog').addEventListener('close', () => {
+  calendarEditing = false;
+  renderCalendar();
+});
+
+async function saveSpecialDates(specialDates, successMessage) {
+  const cleanDates = normalizeSpecialDates(specialDates);
+  const next = { ...state, specialDates: cleanDates };
+  $('#calendar-message').textContent = 'Saving…';
+
+  if (signedInUser) {
+    try {
+      signedInUser = await window.ArcadeCloud.updateProfileData({ calendar_dates: cleanDates });
+    } catch (error) {
+      $('#calendar-message').textContent = `Could not sync this date: ${error.message}`;
+      return;
+    }
+  }
+
+  try {
+    state = Store.save(localStorage, next);
+  } catch (error) {
+    $('#calendar-message').textContent = `Could not save this date: ${error.message}`;
+    return;
+  }
+  if (!signedInUser) localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
+  renderCalendar();
+  renderMachineDate();
+  $('#calendar-message').textContent = successMessage;
+}
+
+$('#calendar-previous').addEventListener('click', () => {
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() - 1, 1);
+  selectedCalendarDate = localDateKey(calendarViewDate);
+  renderCalendar();
+});
+
+$('#calendar-next').addEventListener('click', () => {
+  calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + 1, 1);
+  selectedCalendarDate = localDateKey(calendarViewDate);
+  renderCalendar();
+});
+
+$('#calendar-mark-date').addEventListener('change', event => {
+  const nextDate = new Date(`${event.currentTarget.value}T00:00:00`);
+  if (!Number.isFinite(nextDate.getTime())) return;
+  selectedCalendarDate = localDateKey(nextDate);
+  calendarViewDate = new Date(nextDate.getFullYear(), nextDate.getMonth(), 1);
+  renderCalendar();
+});
+
+$('#calendar-mark-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const title = $('#calendar-mark-title').value.trim();
+  const date = $('#calendar-mark-date').value;
+  if (!title || !date) return;
+  const button = $('#calendar-mark-form button[type="submit"]');
+  button.disabled = true;
+  const mark = { id: crypto.randomUUID(), date, title };
+  try {
+    await saveSpecialDates([...(state.specialDates || []), mark], 'Special date saved ♡');
+    $('#calendar-mark-title').value = '';
+  } finally {
+    button.disabled = false;
+  }
+});
 
 $('#username-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -380,6 +626,7 @@ $('#delete-data-confirm').addEventListener('click', async () => {
   button.disabled = true;
   $('#delete-data-message').textContent = 'Deleting your arcade data…';
   try {
+    signedInUser = await window.ArcadeCloud.updateProfileData({ calendar_dates: [] });
     await window.ArcadeCloud.deleteCoupons();
     state = Store.save(localStorage, Store.defaults());
     localStorage.removeItem(GUEST_STATE_KEY);
@@ -983,6 +1230,7 @@ window.addEventListener('storage', event => {
 
 refresh();
 navigate('play');
+setInterval(renderMachineDate, 60_000);
 
 window.ArcadeCloud.currentSession().then(session => {
   return session ? openForAccount(session) : null;
