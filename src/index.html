@@ -123,10 +123,16 @@
 
               <div class="console">
                 <div class="joystick" aria-hidden="true"></div>
-                <div class="console-label">
-                  A GIFT, JUST FOR YOU <span>♡ ♡ ♡</span>
+                <div class="console-label daily-console-label" aria-live="polite">
+                  <div class="console-wallet-counts">
+                    <span id="daily-piece-count">0 / 4 pieces</span>
+                    <span id="daily-coin-count">0 coins</span>
+                  </div>
+                  <div class="daily-piece-track" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                  </div>
                 </div>
-                <button id="grab" class="grab">PLAY <span>♡</span></button>
+                <button id="grab" class="grab"><span id="grab-label">COLLECT TODAY</span></button>
               </div>
 
               <div class="machine-bottom">
@@ -146,6 +152,10 @@
               <button class="recent-link" id="recent-view-all">See all coupons ↗</button>
             </aside>
           </div>
+
+          <section class="daily-wallet" id="claim-daily-piece-panel" aria-label="Collect an extra daily piece while you have a coin" hidden>
+            <button class="pixel-button daily-piece-claim" id="claim-daily-piece" type="button">Claim today’s piece</button>
+          </section>
 
           <p class="visually-hidden" id="status" role="status" aria-live="polite"></p>
 

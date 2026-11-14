@@ -340,6 +340,60 @@ h1 br::after {
   gap: 32px;
 }
 
+.daily-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 560px);
+  margin: 20px auto 0;
+  padding: 11px 13px;
+  border: 2px solid var(--outline);
+  background: #e8e3f2;
+  box-shadow: 3px 3px 0 #727fb6;
+}
+
+.daily-wallet-counts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink);
+  font: 7px/1.6 Arcade, monospace;
+}
+
+.daily-piece-track {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0 3px;
+}
+
+.daily-piece-track i {
+  width: 14px;
+  height: 10px;
+  border: 2px solid #727ca9;
+  background: #c5c9e4;
+  box-shadow: 1px 1px #a1a8cf;
+}
+
+.daily-piece-track i.earned {
+  border-color: #a92943;
+  background: #ff6377;
+  box-shadow: 0 0 5px 1px #ff526d;
+}
+
+.daily-piece-track.complete i.earned {
+  border-color: #247a4b;
+  background: #63d68a;
+  box-shadow: 0 0 6px 1px #42c973;
+}
+
+.daily-piece-claim {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 6px 9px;
+  font-size: 6px;
+}
+
 .recent-panel {
   position: relative;
   width: 214px;
@@ -820,18 +874,45 @@ h1 br::after {
   color: #6b5789;
 }
 
+.daily-console-label .console-wallet-counts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.daily-console-label .console-wallet-counts span {
+  display: block;
+  margin: 0;
+  color: var(--ink);
+  font: 5px/1.5 Arcade, monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.daily-console-label .daily-piece-track {
+  justify-content: center;
+  gap: 4px;
+  margin: 3px auto 0;
+}
+
+.daily-console-label .daily-piece-track i {
+  width: 11px;
+  height: 8px;
+}
+
 .grab {
   position: relative;
-  width: 72px;
-  height: 36px;
+  width: 112px;
+  height: 40px;
   background: #f1bbd8;
   border: 3px solid var(--outline);
-  font: 8px Arcade, monospace;
+  font: 6px/1.2 Arcade, monospace;
   box-shadow: inset 2px 2px #ffe0eb, 0 4px #63648f;
 }
 
 .grab span {
-  display: none;
+  display: block;
 }
 
 .grab:active {

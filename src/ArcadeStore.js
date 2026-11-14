@@ -14,7 +14,10 @@
       }
     ],
     coupons: [],
-    specialDates: []
+    specialDates: [],
+    dailyPieces: 0,
+    arcadeCoins: 0,
+    lastDailyPieceDate: null
   });
 
   function validate(state) {
@@ -54,7 +57,18 @@
       ids.add(coupon.id);
     }
 
-    return state;
+    const dailyPieces = state.dailyPieces ?? 0;
+    const arcadeCoins = state.arcadeCoins ?? 0;
+    const lastDailyPieceDate = state.lastDailyPieceDate ?? null;
+    if (
+      !Number.isInteger(dailyPieces) || dailyPieces < 0 || dailyPieces > 3 ||
+      !Number.isInteger(arcadeCoins) || arcadeCoins < 0 ||
+      (lastDailyPieceDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(lastDailyPieceDate))
+    ) {
+      throw new Error('Invalid daily arcade progress. No data has been overwritten.');
+    }
+
+    return { ...state, dailyPieces, arcadeCoins, lastDailyPieceDate };
   }
 
   function read(storage) {
@@ -63,12 +77,15 @@
   }
 
   function save(storage, state) {
-    validate(state);
-    storage.setItem(KEY, JSON.stringify(state));
-    return state;
+    const validState = validate(state);
+    storage.setItem(KEY, JSON.stringify(validState));
+    return validState;
   }
 
   function draw(state, random, id, now) {
+    if ((state.arcadeCoins ?? 0) < 1) {
+      throw new Error('You need an arcade coin to play. Collect four daily pieces to make one.');
+    }
     const reward = state.rewards[
       Math.min(state.rewards.length - 1, Math.floor(random * state.rewards.length))
     ];
@@ -79,7 +96,26 @@
 
     return {
       ...state,
+      arcadeCoins: state.arcadeCoins - 1,
       coupons: [{ ...reward, id, createdAt: now, usedAt: null }, ...state.coupons]
+    };
+  }
+
+  function claimDailyPiece(state, date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new Error('Invalid date for daily piece.');
+    }
+    if (state.lastDailyPieceDate === date) {
+      throw new Error('You have already collected today’s piece.');
+    }
+
+    const collectedPieces = (state.dailyPieces ?? 0) + 1;
+    const earnsCoin = collectedPieces === 4;
+    return {
+      ...state,
+      dailyPieces: earnsCoin ? 0 : collectedPieces,
+      arcadeCoins: (state.arcadeCoins ?? 0) + (earnsCoin ? 1 : 0),
+      lastDailyPieceDate: date
     };
   }
 
@@ -108,7 +144,7 @@
     return [...groups.values()];
   }
 
-  const api = { KEY, defaults, validate, read, save, draw, redeem, groupCoupons };
+  const api = { KEY, defaults, validate, read, save, draw, claimDailyPiece, redeem, groupCoupons };
   if (typeof module !== 'undefined') {
     module.exports = api;
   } else {

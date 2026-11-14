@@ -21,6 +21,7 @@ let editingRewardIndex = null;
 let activeTimerId = null;
 let toastTimer;
 let timerInterval = null;
+let walletSyncPromise = Promise.resolve();
 let calendarViewDate = new Date();
 let selectedCalendarDate = localDateKey(new Date());
 let calendarEditing = false;
@@ -55,16 +56,41 @@ try {
 }
 
 function commit(next) {
-  Store.save(localStorage, next);
-  state = next;
+  const walletChanged = !state ||
+    next.dailyPieces !== state.dailyPieces ||
+    next.arcadeCoins !== state.arcadeCoins ||
+    next.lastDailyPieceDate !== state.lastDailyPieceDate;
+  state = Store.save(localStorage, next);
   refresh();
   if (signedInUser) {
-    window.ArcadeCloud.saveCoupons(next.coupons).catch(error => {
+    window.ArcadeCloud.saveCoupons(state.coupons).catch(error => {
       toast(`Your change is saved on this device, but cloud sync needs attention: ${error.message}`);
     });
+    if (walletChanged) syncDailyWallet(state);
   } else {
     localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(next));
   }
+}
+
+function syncDailyWallet(wallet) {
+  if (!signedInUser) return;
+  const ownerId = signedInUser.id;
+  const snapshot = {
+    arcade_daily_pieces: wallet.dailyPieces,
+    arcade_coins: wallet.arcadeCoins,
+    arcade_last_piece_date: wallet.lastDailyPieceDate
+  };
+  walletSyncPromise = walletSyncPromise.catch(() => {}).then(async () => {
+    if (signedInUser?.id !== ownerId) return;
+    try {
+      const updatedUser = await window.ArcadeCloud.updateProfileData(snapshot);
+      if (signedInUser?.id === ownerId) signedInUser = updatedUser;
+    } catch (error) {
+      if (signedInUser?.id === ownerId) {
+        toast(`Your daily progress is saved on this device, but cloud sync needs attention: ${error.message}`);
+      }
+    }
+  });
 }
 
 function showAuth(message = '') {
@@ -137,6 +163,53 @@ function renderMachineDate() {
   specialLabel.hidden = specialTitles.length === 0;
 }
 
+function renderDailyWallet() {
+  if (!state) return;
+  const today = localDateKey(new Date());
+  const pieces = state.dailyPieces ?? 0;
+  const coins = state.arcadeCoins ?? 0;
+  const alreadyCollected = state.lastDailyPieceDate === today;
+  const coinReady = coins > 0 && pieces === 0;
+  const displayedPieces = coinReady ? 4 : pieces;
+
+  $('#daily-piece-count').textContent = `${displayedPieces} / 4 pieces`;
+  $('#daily-coin-count').textContent = `${coins} ${coins === 1 ? 'coin' : 'coins'}`;
+  document.querySelectorAll('.daily-piece-track').forEach(track => {
+    track.classList.toggle('complete', coinReady);
+    track.querySelectorAll('i').forEach((piece, index) => {
+      piece.classList.toggle('earned', index < displayedPieces);
+    });
+  });
+
+  const claimButton = $('#claim-daily-piece');
+  claimButton.hidden = coins === 0 || alreadyCollected;
+  claimButton.disabled = busy;
+  claimButton.textContent = 'Collect today’s piece';
+  $('#claim-daily-piece-panel').hidden = claimButton.hidden;
+
+  $('#grab').disabled = busy || (coins === 0 && alreadyCollected);
+  $('#grab-label').textContent = coins > 0
+    ? 'USE COIN'
+    : alreadyCollected ? 'COLLECTED TODAY' : 'COLLECT TODAY';
+  $('#grab').setAttribute('aria-label', $('#grab-label').textContent);
+}
+
+function claimDailyPiece() {
+  if (!state) return;
+  const previousCoins = state.arcadeCoins;
+  try {
+    const next = Store.claimDailyPiece(state, localDateKey(new Date()));
+    commit(next);
+    if (next.arcadeCoins > previousCoins) {
+      toast('Four pieces make a coin! Use it to unlock a coupon. ♡');
+    } else {
+      toast('Your daily coupon piece is saved.');
+    }
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
 async function openForAccount(session) {
   const localState = Store.read(localStorage);
   const savedGuestState = localStorage.getItem(GUEST_STATE_KEY);
@@ -146,6 +219,25 @@ async function openForAccount(session) {
     ? guestState.coupons
     : previousOwner ? [] : localState.coupons;
   const localCalendarState = previousOwner === session.user.id ? localState : (guestState || localState);
+  const localWalletState = previousOwner && previousOwner !== session.user.id
+    ? (guestState || Store.defaults())
+    : localState;
+  const profile = session.user.user_metadata || {};
+  const profileWalletIsValid =
+    Number.isInteger(profile.arcade_daily_pieces) && profile.arcade_daily_pieces >= 0 && profile.arcade_daily_pieces <= 3 &&
+    Number.isInteger(profile.arcade_coins) && profile.arcade_coins >= 0 &&
+    (profile.arcade_last_piece_date === null || /^\d{4}-\d{2}-\d{2}$/.test(profile.arcade_last_piece_date));
+  const dailyWallet = profileWalletIsValid
+    ? {
+        dailyPieces: profile.arcade_daily_pieces,
+        arcadeCoins: profile.arcade_coins,
+        lastDailyPieceDate: profile.arcade_last_piece_date
+      }
+    : {
+        dailyPieces: localWalletState.dailyPieces,
+        arcadeCoins: localWalletState.arcadeCoins,
+        lastDailyPieceDate: localWalletState.lastDailyPieceDate
+      };
   const localSpecialDates = previousOwner && previousOwner !== session.user.id
     ? []
     : normalizeSpecialDates(localCalendarState.specialDates);
@@ -154,7 +246,7 @@ async function openForAccount(session) {
   const remoteRows = await window.ArcadeCloud.listCoupons();
   const coupons = mergeCoupons(remoteRows, guestCoupons);
 
-  state = Store.save(localStorage, { ...localState, coupons, specialDates });
+  state = Store.save(localStorage, { ...localState, ...dailyWallet, coupons, specialDates });
   signedInUser = session.user;
   activeTimerId = state.activeTimerId || null;
   refresh();
@@ -175,6 +267,8 @@ async function openForAccount(session) {
       toast(`Your special dates are saved on this device, but cloud sync needs attention: ${error.message}`);
     }
   }
+
+  if (!profileWalletIsValid) syncDailyWallet(state);
 
   localStorage.setItem(CLOUD_OWNER_KEY, session.user.id);
   localStorage.removeItem(GUEST_STATE_KEY);
@@ -257,7 +351,15 @@ $('#profile-sign-out').addEventListener('click', async () => {
     toast(`Signed out on this device. ${error.message}`);
   }
   signedInUser = null;
-  state = Store.save(localStorage, { ...state, coupons: [], specialDates: [], activeTimerId: null });
+  state = Store.save(localStorage, {
+    ...state,
+    coupons: [],
+    specialDates: [],
+    activeTimerId: null,
+    dailyPieces: 0,
+    arcadeCoins: 0,
+    lastDailyPieceDate: null
+  });
   localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
   activeTimerId = null;
   $('#auth-password').value = '';
@@ -274,6 +376,7 @@ function refresh() {
 
   activeTimerId = state.activeTimerId || null;
   $('#count').textContent = state.coupons.filter(coupon => !coupon.usedAt).length;
+  renderDailyWallet();
   renderRecentCoupons();
   renderCoupons();
   renderInfo();
@@ -626,7 +729,12 @@ $('#delete-data-confirm').addEventListener('click', async () => {
   button.disabled = true;
   $('#delete-data-message').textContent = 'Deleting your arcade data…';
   try {
-    signedInUser = await window.ArcadeCloud.updateProfileData({ calendar_dates: [] });
+    signedInUser = await window.ArcadeCloud.updateProfileData({
+      calendar_dates: [],
+      arcade_daily_pieces: 0,
+      arcade_coins: 0,
+      arcade_last_piece_date: null
+    });
     await window.ArcadeCloud.deleteCoupons();
     state = Store.save(localStorage, Store.defaults());
     localStorage.removeItem(GUEST_STATE_KEY);
@@ -690,8 +798,16 @@ document.querySelectorAll('[data-close]').forEach(button => {
   });
 });
 
+$('#claim-daily-piece').addEventListener('click', () => {
+  claimDailyPiece();
+});
+
 $('#grab').addEventListener('click', async () => {
   if (busy || !state) return;
+  if (state.arcadeCoins < 1) {
+    if (state.lastDailyPieceDate !== localDateKey(new Date())) claimDailyPiece();
+    return;
+  }
 
   busy = true;
   $('#grab').disabled = true;
@@ -706,7 +822,7 @@ $('#grab').addEventListener('click', async () => {
   } catch {
     toast('Your coupon could not be saved. Please check that local storage is available and try again.');
     busy = false;
-    $('#grab').disabled = false;
+    renderDailyWallet();
     return;
   }
 
@@ -726,7 +842,7 @@ $('#grab').addEventListener('click', async () => {
   $('#prize-dialog').showModal();
 
   busy = false;
-  $('#grab').disabled = false;
+  renderDailyWallet();
 });
 
 $('#view-prize').addEventListener('click', () => {

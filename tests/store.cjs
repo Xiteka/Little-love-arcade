@@ -4,7 +4,8 @@ const S = require('../src/ArcadeStore.js');
 const now = '2026-10-11T12:00:00Z';
 test('random endpoints select both rewards and snapshot the won reward', () => {
   const initial = S.defaults();
-  const first = S.draw(initial,0,'a',now); const last = S.draw(initial,.999999,'b',now);
+  const first = S.draw({...initial,arcadeCoins:1},0,'a',now);
+  const last = S.draw({...initial,arcadeCoins:1},.999999,'b',now);
   assert.equal(first.coupons[0].title,initial.rewards[0].title);
   assert.equal(last.coupons[0].title,initial.rewards[1].title);
   initial.rewards[0].title = 'Changed'; assert.equal(first.coupons[0].title,'10 min head massage');
@@ -12,6 +13,7 @@ test('random endpoints select both rewards and snapshot the won reward', () => {
 });
 test('redemption is persisted and cannot happen twice', () => {
   let raw; const storage = {getItem:()=>raw ?? null,setItem:(_key,value)=>raw=value};
+  S.save(storage, { ...S.defaults(), arcadeCoins: 1 });
   const won = S.draw(S.read(storage),.1,'a',now); S.save(storage,won);
   const used = S.redeem(S.read(storage),'a',now); S.save(storage,used);
   assert.equal(S.read(storage).coupons[0].usedAt,now);
@@ -24,9 +26,31 @@ test('bad stored data is not overwritten', () => {
   assert.throws(()=>S.validate({...S.defaults(),rewards:[]}));
 });
 test('storage failure does not mutate prior state', () => {
-  const state=S.defaults();const next=S.draw(state,.5,'a',now);
+  const state=S.defaults();const next=S.draw({...state,arcadeCoins:1},.5,'a',now);
   assert.throws(()=>S.save({setItem:()=>{throw Error('full')}},next));
   assert.equal(state.coupons.length,0);
+});
+
+test('one daily piece can be claimed per date and four pieces become a coin', () => {
+  let state = S.defaults();
+  for (const date of ['2026-10-11', '2026-10-12', '2026-10-13']) {
+    state = S.claimDailyPiece(state, date);
+  }
+  assert.equal(state.dailyPieces, 3);
+  assert.equal(state.arcadeCoins, 0);
+  assert.throws(() => S.claimDailyPiece(state, '2026-10-13'), /already collected/);
+
+  state = S.claimDailyPiece(state, '2026-10-14');
+  assert.equal(state.dailyPieces, 0);
+  assert.equal(state.arcadeCoins, 1);
+});
+
+test('playing spends one coin and cannot unlock a coupon without a coin', () => {
+  const ready = { ...S.defaults(), arcadeCoins: 1 };
+  const played = S.draw(ready, 0.2, 'coin-play', now);
+  assert.equal(played.arcadeCoins, 0);
+  assert.equal(played.coupons.length, 1);
+  assert.throws(() => S.draw(played, 0.2, 'no-coin', now), /need an arcade coin/);
 });
 
 test('matching coupon copies form stacks without mixing descriptions or used status', () => {
@@ -47,7 +71,7 @@ test('matching coupon copies form stacks without mixing descriptions or used sta
 });
 
 test('redeeming from a stack uses just one copy and preserves the other saved coupons', () => {
-  let state = S.defaults();
+  let state = { ...S.defaults(), arcadeCoins: 3 };
   for (const id of ['a', 'b', 'c']) state = S.draw(state, 0, id, now);
   const stack = S.groupCoupons(state.coupons)[0];
   const next = S.redeem(state, stack[0].id, now);
