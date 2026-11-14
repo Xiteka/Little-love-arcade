@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 24" shape-rendering="crispEdges">
+  <title>Pink and gold pixel party hat</title>
+  <path fill="#62456d" d="M7 5h3v4h1v3h1v3h1v3h2v5H1v-5h2v-3h1v-3h1V9h2z"/>
+  <path fill="#e276b6" d="M7 8h2v3h1v3h1v3h2v3H3v-3h2v-3h1v-3h1z"/>
+  <path fill="#bf529e" d="M9 11h1v3h1v3h2v3H9v-3H8v-3h1z"/>
+  <path fill="#ffdb70" d="M6 11h2v3h3v3H7v-2H5v-1h1zM3 18h3v2h7v2H3z"/>
+  <path fill="#fff2b0" d="M7 0h2v2h2v2H9v2H7V4H5V2h2zM5 12h1v2H5zM2 20h4v1H2z"/>
+  <path fill="#f4b956" d="M9 2h2v2H9v2H7V4h2z"/>
+</svg>

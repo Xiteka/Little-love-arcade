@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>Blue pixel present with a golden ribbon</title>
+  <path fill="#41425d" d="M7 1h5v2h3v3h2V3h3V1h5v2h2v5h-3v2h5v2h2v7h-2v10h-3v2H6v-2H3V19H1v-7h2v-2h5V8H5V3h2z"/>
+  <path fill="#f2bc53" d="M7 3h5v2h2v3h-3V6H8v1H7zM20 3h5v4h-2V5h-2v3h-3V5h2z"/>
+  <path fill="#ffe997" d="M8 3h3v1H8zM21 3h3v1h-3z"/>
+  <path fill="#91acd9" d="M4 12h24v5H4z"/>
+  <path fill="#7196cd" d="M5 19h22v9H5z"/>
+  <path fill="#4d70aa" d="M20 19h7v9h-3v1H8v-2h12z"/>
+  <path fill="#c1ceec" d="M4 12h10v2H4zM6 20h2v6H6z"/>
+  <path fill="#f6c458" d="M13 10h6v7h-6zM13 19h6v10h-6z"/>
+  <path fill="#ffe997" d="M13 11h2v6h-2zM13 19h2v8h-2z"/>
+  <path fill="#d78a41" d="M17 12h2v5h-2zM17 19h2v10h-2zM13 8h6v3h-6z"/>
+  <path fill="#ffe997" d="M14 8h3v2h-3z"/>
+</svg>

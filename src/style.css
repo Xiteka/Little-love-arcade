@@ -568,6 +568,10 @@ h1 br::after {
   font-size: 16px;
 }
 
+.marquee b {
+  font: inherit;
+}
+
 .glass {
   height: 260px;
   margin-top: 12px;
@@ -811,6 +815,111 @@ h1 br::after {
 .b8 {
   left: 88px;
   bottom: 52px;
+}
+
+/* Stini's annual November 23 party, using the same pixel grid as the prizes. */
+.birthday-hat {
+  display: none;
+  position: absolute;
+  background: url('assets/birthday-hat.svg') center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.birthday-theme .birthday-hat {
+  display: block;
+}
+
+.duck-party-hat {
+  left: 42px;
+  bottom: 102px;
+  width: 30px;
+  height: 42px;
+  z-index: 1;
+}
+
+.snorlax-party-hat {
+  left: 184px;
+  bottom: 106px;
+  width: 32px;
+  height: 48px;
+  z-index: 2;
+}
+
+.birthday-theme {
+  background-color: #d9c9e9;
+}
+
+.birthday-theme .machine {
+  background-color: #c695c1;
+}
+
+.birthday-theme .marquee {
+  background-color: #795887;
+  color: #fff0b3;
+  border-color: #f5c3de;
+}
+
+.birthday-theme .glass {
+  background-color: #e3cfe8;
+}
+
+.birthday-theme .glass-label {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.birthday-theme #machine-special-day {
+  font-size: 10px;
+  font-weight: 700;
+  transform: none;
+}
+
+.birthday-theme .bomb-prize {
+  content: url('assets/birthday-bomb.svg');
+}
+
+.birthday-theme .glass::after {
+  content: '';
+  position: absolute;
+  inset: 64px 0 0;
+  background: url('assets/birthday-confetti.svg') top center / 320px 176px no-repeat;
+  pointer-events: none;
+}
+
+.birthday-theme .rail::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  background: url('assets/birthday-bunting.svg') top left / 160px 18px repeat-x;
+  pointer-events: none;
+}
+
+.birthday-theme .b8 {
+  bottom: 50px;
+  width: 68px;
+  height: 80px;
+  background-image: url('assets/birthday-cake.svg');
+}
+
+.birthday-theme .b1,
+.birthday-theme .b4,
+.birthday-theme .b5 {
+  background-image: url('assets/birthday-present.svg');
+}
+
+.birthday-theme .b4 {
+  filter: hue-rotate(65deg);
+}
+
+.birthday-theme .b5 {
+  filter: hue-rotate(280deg);
 }
 
 .floor {

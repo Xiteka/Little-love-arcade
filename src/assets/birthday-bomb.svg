@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 44" shape-rendering="crispEdges">
+  <title>Pink pixel birthday bomb prize with a sparkling fuse</title>
+  <!-- A clearly connected, stepped wick with a warm glowing tip. -->
+  <path fill="#654361" d="M13 16v-5h3V8h3V5h4v3h-2v3h-2v3h-3v2z"/>
+  <path fill="#f5e4c2" d="M15 14v-3h3V8h3V6h2v2h-1v3h-2v3h-3v1h-1z"/>
+  <path fill="#f08064" d="M22 5h3v2h-2v2h-2V7h1z"/>
+  <path fill="#ffd15e" d="M23 5h3v2h-2v2h-2V7h1z"/>
+  <path fill="#bc3e53" d="M29 0h2v3h-2zM25 2h2v2h-2zM33 2h2v2h-2zM24 6h3v2h-3zM33 6h3v2h-3zM26 10h2v2h-2zM32 10h2v2h-2zM29 11h2v3h-2z"/>
+  <path fill="#f08064" d="M28 3h4v1h1v5h-2v2h-3V9h-1V5h1z"/>
+  <path fill="#ffd15e" d="M28 5h4v4h-4z"/>
+  <path fill="#fff6d6" d="M29 4h1v2h2v1h-2v2h-1V7h-2V6h2z"/>
+  <!-- Stepped round shell and a dark fuse cap. -->
+  <path fill="#654361" d="M12 11h8v4h-8zM11 13h10v1h4v2h3v3h2v4h1v10h-1v4h-2v3h-3v2h-4v1H11v-1H7v-2H4v-3H2v-4H1V23h1v-4h2v-3h3v-2h4z"/>
+  <path fill="#df83b6" d="M11 15h10v1h4v2h2v3h2v4h1v6h-1v4h-2v3h-2v2h-4v1H11v-1H7v-2H5v-3H3V25h1v-4h2v-3h2v-2h3z"/>
+  <path fill="#b65d98" d="M25 19h2v4h3v10h-1v4h-3v3h-5v1H11v-2h9v-3h4v-5h1z"/>
+  <path fill="#f2acd1" d="M10 16h10v2H10v2H7v4H5v8H3V23h2v-4h3v-2h2z"/>
+  <path fill="#ffe3ef" d="M9 19h3v3h3v3h-3v3H9v-3H6v-3h3z"/>
+  <path fill="#fff5ed" d="M9 19h3v3h-3zM6 22h3v3H6z"/>
+</svg>
