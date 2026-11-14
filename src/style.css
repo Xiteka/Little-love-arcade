@@ -1232,11 +1232,21 @@ dialog p {
   text-align: left;
 }
 
-.username-form label,
-#password-form label {
+.username-form label {
   display: grid;
   gap: 7px;
   font: 8px/1.8 Arcade, monospace;
+}
+
+#password-form label {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  font: 8px/1.45 Arcade, monospace;
+}
+
+#password-form input {
+  margin: 0;
 }
 
 .username-form input,
@@ -1323,9 +1333,22 @@ dialog p {
 
 #password-form {
   display: grid;
-  gap: 14px;
-  margin-top: 18px;
+  gap: 10px;
+  margin-top: 12px;
   text-align: left;
+}
+
+#password-form #password-message {
+  min-height: 0;
+  margin: 0;
+}
+
+#password-message:empty {
+  display: none;
+}
+
+#password-dialog h2 {
+  margin: 12px 0 14px;
 }
 
 #password-message,
