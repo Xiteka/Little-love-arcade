@@ -53,6 +53,24 @@ test('playing spends one coin and cannot unlock a coupon without a coin', () => 
   assert.throws(() => S.draw(played, 0.2, 'no-coin', now), /need an arcade coin/);
 });
 
+test('Stini birthday adds five coins without changing daily progress, once per year', () => {
+  let state = S.defaults();
+  state = S.claimDailyPiece(state, '2026-11-21');
+  state = S.claimDailyPiece(state, '2026-11-22');
+  const bonus = S.grantBirthdayBonus(state, '2026-11-23');
+
+  assert.equal(bonus.arcadeCoins, 5);
+  assert.equal(bonus.dailyPieces, 2);
+  assert.equal(bonus.lastDailyPieceDate, '2026-11-22');
+  assert.equal(bonus.birthdayBonusYear, 2026);
+  assert.equal(S.grantBirthdayBonus(bonus, '2026-11-23'), bonus);
+
+  const nextBirthday = S.grantBirthdayBonus(bonus, '2027-11-23');
+  assert.equal(nextBirthday.arcadeCoins, 10);
+  assert.equal(nextBirthday.dailyPieces, 2);
+  assert.equal(nextBirthday.lastDailyPieceDate, '2026-11-22');
+});
+
 test('matching coupon copies form stacks without mixing descriptions or used status', () => {
   const first = Object.freeze({
     id: 'a', title: 'A little massage', description: '10 minutes together',

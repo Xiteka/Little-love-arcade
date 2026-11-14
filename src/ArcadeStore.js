@@ -17,7 +17,8 @@
     specialDates: [],
     dailyPieces: 0,
     arcadeCoins: 0,
-    lastDailyPieceDate: null
+    lastDailyPieceDate: null,
+    birthdayBonusYear: null
   });
 
   function validate(state) {
@@ -60,15 +61,17 @@
     const dailyPieces = state.dailyPieces ?? 0;
     const arcadeCoins = state.arcadeCoins ?? 0;
     const lastDailyPieceDate = state.lastDailyPieceDate ?? null;
+    const birthdayBonusYear = state.birthdayBonusYear ?? null;
     if (
       !Number.isInteger(dailyPieces) || dailyPieces < 0 || dailyPieces > 3 ||
       !Number.isInteger(arcadeCoins) || arcadeCoins < 0 ||
-      (lastDailyPieceDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(lastDailyPieceDate))
+      (lastDailyPieceDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(lastDailyPieceDate)) ||
+      (birthdayBonusYear !== null && (!Number.isInteger(birthdayBonusYear) || birthdayBonusYear < 2000))
     ) {
       throw new Error('Invalid daily arcade progress. No data has been overwritten.');
     }
 
-    return { ...state, dailyPieces, arcadeCoins, lastDailyPieceDate };
+    return { ...state, dailyPieces, arcadeCoins, lastDailyPieceDate, birthdayBonusYear };
   }
 
   function read(storage) {
@@ -119,6 +122,17 @@
     };
   }
 
+  function grantBirthdayBonus(state, date) {
+    if (!/^\d{4}-11-23$/.test(date)) return state;
+    const year = Number(date.slice(0, 4));
+    if (state.birthdayBonusYear === year) return state;
+    return {
+      ...state,
+      arcadeCoins: (state.arcadeCoins ?? 0) + 5,
+      birthdayBonusYear: year
+    };
+  }
+
   function redeem(state, id, now) {
     const coupon = state.coupons.find(item => item.id === id);
     if (!coupon || coupon.usedAt) {
@@ -144,7 +158,7 @@
     return [...groups.values()];
   }
 
-  const api = { KEY, defaults, validate, read, save, draw, claimDailyPiece, redeem, groupCoupons };
+  const api = { KEY, defaults, validate, read, save, draw, claimDailyPiece, grantBirthdayBonus, redeem, groupCoupons };
   if (typeof module !== 'undefined') {
     module.exports = api;
   } else {

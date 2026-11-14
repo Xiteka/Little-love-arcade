@@ -59,7 +59,8 @@ function commit(next) {
   const walletChanged = !state ||
     next.dailyPieces !== state.dailyPieces ||
     next.arcadeCoins !== state.arcadeCoins ||
-    next.lastDailyPieceDate !== state.lastDailyPieceDate;
+    next.lastDailyPieceDate !== state.lastDailyPieceDate ||
+    next.birthdayBonusYear !== state.birthdayBonusYear;
   state = Store.save(localStorage, next);
   refresh();
   if (signedInUser) {
@@ -78,7 +79,8 @@ function syncDailyWallet(wallet) {
   const snapshot = {
     arcade_daily_pieces: wallet.dailyPieces,
     arcade_coins: wallet.arcadeCoins,
-    arcade_last_piece_date: wallet.lastDailyPieceDate
+    arcade_last_piece_date: wallet.lastDailyPieceDate,
+    arcade_birthday_bonus_year: wallet.birthdayBonusYear
   };
   walletSyncPromise = walletSyncPromise.catch(() => {}).then(async () => {
     if (signedInUser?.id !== ownerId) return;
@@ -210,6 +212,14 @@ function claimDailyPiece() {
   }
 }
 
+function applyBirthdayBonusIfDue() {
+  if (!state) return;
+  const next = Store.grantBirthdayBonus(state, localDateKey(new Date()));
+  if (next === state) return;
+  commit(next);
+  toast('Stini Birthday <3 bonus: 5 free coins! ♡');
+}
+
 async function openForAccount(session) {
   const localState = Store.read(localStorage);
   const savedGuestState = localStorage.getItem(GUEST_STATE_KEY);
@@ -227,17 +237,24 @@ async function openForAccount(session) {
     Number.isInteger(profile.arcade_daily_pieces) && profile.arcade_daily_pieces >= 0 && profile.arcade_daily_pieces <= 3 &&
     Number.isInteger(profile.arcade_coins) && profile.arcade_coins >= 0 &&
     (profile.arcade_last_piece_date === null || /^\d{4}-\d{2}-\d{2}$/.test(profile.arcade_last_piece_date));
+  const profileBirthdayBonusYear = Number.isInteger(profile.arcade_birthday_bonus_year)
+    ? profile.arcade_birthday_bonus_year
+    : localWalletState.birthdayBonusYear;
   const dailyWallet = profileWalletIsValid
     ? {
         dailyPieces: profile.arcade_daily_pieces,
         arcadeCoins: profile.arcade_coins,
-        lastDailyPieceDate: profile.arcade_last_piece_date
+        lastDailyPieceDate: profile.arcade_last_piece_date,
+        birthdayBonusYear: profileBirthdayBonusYear
       }
     : {
         dailyPieces: localWalletState.dailyPieces,
         arcadeCoins: localWalletState.arcadeCoins,
-        lastDailyPieceDate: localWalletState.lastDailyPieceDate
+        lastDailyPieceDate: localWalletState.lastDailyPieceDate,
+        birthdayBonusYear: localWalletState.birthdayBonusYear
       };
+  const walletNeedsSync = !profileWalletIsValid ||
+    profile.arcade_birthday_bonus_year !== (dailyWallet.birthdayBonusYear ?? null);
   const localSpecialDates = previousOwner && previousOwner !== session.user.id
     ? []
     : normalizeSpecialDates(localCalendarState.specialDates);
@@ -268,7 +285,7 @@ async function openForAccount(session) {
     }
   }
 
-  if (!profileWalletIsValid) syncDailyWallet(state);
+  if (walletNeedsSync) syncDailyWallet(state);
 
   localStorage.setItem(CLOUD_OWNER_KEY, session.user.id);
   localStorage.removeItem(GUEST_STATE_KEY);
@@ -279,6 +296,7 @@ async function openForAccount(session) {
   $('#account-action').title = `Open profile for ${session.user.user_metadata?.username || 'your account'}`;
   renderProfile();
   $('#auth-message').textContent = '';
+  applyBirthdayBonusIfDue();
 }
 
 function updateAuthLabels() {
@@ -358,7 +376,8 @@ $('#profile-sign-out').addEventListener('click', async () => {
     activeTimerId: null,
     dailyPieces: 0,
     arcadeCoins: 0,
-    lastDailyPieceDate: null
+    lastDailyPieceDate: null,
+    birthdayBonusYear: null
   });
   localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(state));
   activeTimerId = null;
@@ -733,7 +752,8 @@ $('#delete-data-confirm').addEventListener('click', async () => {
       calendar_dates: [],
       arcade_daily_pieces: 0,
       arcade_coins: 0,
-      arcade_last_piece_date: null
+      arcade_last_piece_date: null,
+      arcade_birthday_bonus_year: null
     });
     await window.ArcadeCloud.deleteCoupons();
     state = Store.save(localStorage, Store.defaults());
@@ -1346,10 +1366,13 @@ window.addEventListener('storage', event => {
 
 refresh();
 navigate('play');
-setInterval(renderMachineDate, 60_000);
+setInterval(() => {
+  renderMachineDate();
+  applyBirthdayBonusIfDue();
+}, 60_000);
 
 window.ArcadeCloud.currentSession().then(session => {
-  return session ? openForAccount(session) : null;
+  return session ? openForAccount(session) : applyBirthdayBonusIfDue();
 }).catch(error => {
   toast(`Could not reconnect to your account. Your local arcade is ready; log in to sync: ${error.message}`);
 });
