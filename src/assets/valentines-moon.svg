@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" shape-rendering="crispEdges">
+  <title>Ice blue pixel crescent moon and a little star</title>
+  <path fill="#a8e9f1" d="M33 3h14v3H34v3h-8v4h-6v6h-4v8h-3v17h3v8h5v6h7v4h11v3H25v-3h-9v-4h-6v-6H6v-8H3V27h3v-8h4v-6h6V9h8V6h9z"/>
+  <path fill="#d5f5f2" d="M33 3h14v2H33v3h-9v3h-7v-2h7V6h9z"/>
+  <path fill="#fff4d5" d="M53 44h3v5h5v3h-5v5h-3v-5h-5v-3h5zM49 14h3v3h-3z"/>
+</svg>

@@ -157,9 +157,11 @@ function renderMachineDate() {
   const now = new Date();
   const isBirthday = now.getMonth() === 10 && now.getDate() === 23;
   const isChristmas = now.getMonth() === 11;
+  const isValentines = now.getMonth() === 1 && now.getDate() === 14;
   document.body.classList.toggle('birthday-theme', isBirthday);
   document.body.classList.toggle('christmas-theme', isChristmas);
-  $('#machine-marquee-title').textContent = isBirthday ? 'HAPPY BIRTHDAY!' : isChristmas ? 'MERRY CHRISTMAS!' : 'THE LOVE MACHINE';
+  document.body.classList.toggle('valentines-theme', isValentines);
+  $('#machine-marquee-title').textContent = isBirthday ? 'HAPPY BIRTHDAY!' : isChristmas ? 'MERRY CHRISTMAS!' : isValentines ? 'LOVE IS IN THE AIR' : 'THE LOVE MACHINE';
   $('#machine-day-number').textContent = String(now.getDate());
   $('#machine-month-name').textContent = now.toLocaleDateString('en-US', {
     month: 'short'

@@ -826,6 +826,14 @@ h1 br::after {
   pointer-events: none;
 }
 
+.valentine-extra {
+  display: none;
+  position: absolute;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 .birthday-theme .prize-hat,
 .christmas-theme .prize-hat {
   display: block;
@@ -876,7 +884,8 @@ h1 br::after {
 }
 
 .birthday-theme .glass-label,
-.christmas-theme .glass-label {
+.christmas-theme .glass-label,
+.valentines-theme .glass-label {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   align-items: center;
@@ -885,7 +894,8 @@ h1 br::after {
 }
 
 .birthday-theme #machine-special-day,
-.christmas-theme #machine-special-day {
+.christmas-theme #machine-special-day,
+.valentines-theme #machine-special-day {
   font-size: 10px;
   font-weight: 700;
   transform: none;
@@ -3002,4 +3012,256 @@ input, textarea {
   background: #fafdff;
   clip-path: polygon(0 3px, 10px 3px, 10px 0, 30px 0, 30px 2px, 60px 2px, 60px 4px, 100% 4px, 100% 100%, 0 100%);
   pointer-events: none;
+}
+
+/* February 14: a moonlit cotton-candy sky and a blue tiled rooftop. */
+.valentines-theme {
+  --ink: #433b66;
+  --muted: #615b83;
+  --outline: #494265;
+  --paper: #fae7ef;
+  --pink: #e9a7cb;
+  --border: #8473ad;
+  --light: #f9e5eb;
+  --yellow: #fff0c7;
+  background-color: #4894d4;
+  background-image: url('assets/valentines-moon.svg'), url('assets/valentines-sky.svg');
+  background-position: right 8% top 90px, center bottom;
+  background-size: 72px 81px, cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.valentines-theme #play {
+  padding-bottom: 28px;
+}
+
+.valentines-theme header {
+  border-color: #b4e9f3;
+}
+
+.valentines-theme :is(.brand, .brand-small) {
+  color: #fff4df;
+  text-shadow: 2px 2px #516591;
+}
+
+.valentines-theme nav {
+  background: #b69ddd;
+  box-shadow: 2px 2px #826eaa;
+}
+
+.valentines-theme .nav.active {
+  background: #f9e5eb;
+  box-shadow: inset 0 -3px #e9a7cb;
+}
+
+.valentines-theme :is(.settings-button, .account-button:not(.is-signed-in), .dialog-close, .filter, .calendar-month-button) {
+  background: #f4c6d2;
+  box-shadow: 2px 2px #8473ad;
+}
+
+.valentines-theme :is(.auth-card, .profile-panel, .info-stat, .timer-panel, .calendar-panel, .calendar-day-panel, .recent-panel, .daily-wallet, .saved-reward) {
+  background: #fae7ef;
+  box-shadow: 4px 4px #8473ad;
+}
+
+.valentines-theme dialog {
+  background: #fae7ef;
+  box-shadow: 8px 8px #8473ad, inset 3px 3px #fff5ef;
+}
+
+.valentines-theme :is(.primary, .pixel-button, .grab) {
+  background: #e9a7cb;
+  color: #433b66;
+  box-shadow: inset 2px 2px #ffe3ed, 0 4px #8473ad;
+}
+
+.valentines-theme .machine {
+  background: #72b3df;
+  box-shadow: inset 4px 4px #afe3f2, inset -4px -4px #548fbd, 4px 0 #496e9c, -4px 0 #b4e9f3, 0 8px #494265, 8px 12px #7365a2;
+}
+
+.valentines-theme .machine::before,
+.valentines-theme .machine::after {
+  background: repeating-linear-gradient(to bottom, #f4c6d2 0 32px, #b69ddd 32px 44px);
+}
+
+.valentines-theme .marquee {
+  background: #f4c6d2;
+  color: #433b66;
+  border-color: #fff0e6;
+  text-shadow: 1px 1px #fff0e6;
+  box-shadow: 0 4px #548fbd;
+  font-size: 11px;
+}
+
+.valentines-theme .marquee span {
+  color: #a25f93;
+}
+
+.valentines-theme .glass {
+  background: linear-gradient(#f9e5eb99, #e4d5f099), url('assets/valentines-sky.svg') center bottom / cover;
+  box-shadow: inset 4px 4px #fce8f1, inset -4px -4px #b69ddd;
+}
+
+.valentines-theme .glass::after {
+  content: '';
+  position: absolute;
+  top: 58px;
+  right: 16px;
+  width: 36px;
+  height: 42px;
+  background: url('assets/valentines-moon.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+.valentines-theme .glass-label {
+  color: #433b66;
+  text-shadow: 1px 1px #fae7ef;
+}
+
+.valentines-theme .rail {
+  background: #f9e5eb;
+  border-top-color: #fff4df;
+  border-bottom-color: #9c88bf;
+}
+
+.valentines-theme .console {
+  background: #f4c6d2;
+  box-shadow: inset 3px 3px #ffe3ed, 0 4px #548fbd;
+}
+
+.valentines-theme .floor {
+  background: #78c7e9;
+  border-top-color: #b4e9f3;
+}
+
+.valentines-theme .snorlax-prize {
+  content: url('assets/valentines-snorlax.svg');
+}
+
+.valentines-theme .duck-prize-hat {
+  display: block;
+  left: 40px;
+  bottom: 102px;
+  width: 36px;
+  height: 34px;
+  background-image: url('assets/valentines-strawberry-hat.svg');
+}
+
+.valentines-theme .b8 {
+  bottom: 50px;
+  width: 68px;
+  height: 80px;
+  background-image: url('assets/valentines-bouquet.svg');
+}
+
+.valentines-theme .bomb-prize {
+  content: url('assets/valentines-winged-heart.svg');
+  left: 212px;
+  width: 72px;
+  height: 64px;
+  bottom: 0;
+}
+
+.valentines-theme .cherry-prize {
+  content: url('assets/valentines-heart-cherries.svg');
+  height: 84px;
+  bottom: 42px;
+}
+
+.valentines-theme .b1 {
+  height: 70px;
+  background-image: url('assets/valentines-love-potion.svg');
+}
+
+.valentines-theme .b3 {
+  left: 116px;
+  width: 56px;
+  height: 68px;
+  background-image: url('assets/valentines-strawberry-soda.svg');
+}
+
+.valentines-theme .b4 {
+  left: 84px;
+  bottom: 2px;
+  width: 44px;
+  height: 66px;
+  z-index: 1;
+  background-image: url('assets/valentines-strawberry-biscuits.svg');
+}
+
+.valentines-theme .b5 {
+  left: 44px;
+  width: 64px;
+  height: 72px;
+  background-image: url('assets/valentines-strawberry-milk.svg');
+}
+
+.valentines-theme .valentine-extra {
+  display: block;
+  z-index: 3;
+}
+
+.valentines-theme .valentine-macaron {
+  left: 154px;
+  bottom: 8px;
+  width: 78px;
+  height: 54px;
+  background-image: url('assets/valentines-macaron.svg');
+}
+
+.valentines-theme .valentine-kirby {
+  left: 258px;
+  bottom: 8px;
+  width: 62px;
+  height: 60px;
+  background-image: url('assets/valentines-kirby.svg');
+}
+
+.valentines-theme .ground-line {
+  bottom: -30px;
+  height: 26px;
+  border: 3px solid #494265;
+  background-color: #368fcb;
+  background-image: repeating-linear-gradient(to right, transparent 0 31px, #42688e 31px 34px), repeating-linear-gradient(to bottom, transparent 0 9px, #42688e 9px 12px);
+  box-shadow: inset 0 2px #6dc9ed, 0 4px #836aaa;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.valentines-theme .ground-line::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  height: 10px;
+  background: #399bd9;
+  border: 3px solid #494265;
+  box-shadow: inset 0 2px #78d3f3;
+}
+
+.valentines-theme .feet {
+  bottom: -4px;
+}
+
+.valentines-theme footer {
+  color: #433b66;
+  text-shadow: 1px 1px #f4c6d2;
+}
+
+@media (max-width: 760px) {
+  .valentines-theme {
+    background-image: url('assets/valentines-sky.svg');
+    background-position: center bottom;
+    background-size: cover;
+  }
+
+  .valentines-theme .glass::after {
+    top: 56px;
+    right: 12px;
+    width: 44px;
+    height: 50px;
+  }
 }

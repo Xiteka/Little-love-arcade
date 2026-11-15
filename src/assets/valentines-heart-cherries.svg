@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 38" shape-rendering="crispEdges">
+  <title>Two pink heart cherries with joined stems and a little leaf</title>
+  <path fill="#7d9b67" d="M19 5h3v4h-3v3h-3v5h-2v7h-2v-9h2v-5h3V7h2zM21 7h2v5h3v5h3v7h-2v-6h-3v-5h-3z"/>
+  <path fill="#6e8c60" d="M21 2h7v1h5v3h4v5h-7V9h-4V7h-5z"/>
+  <path fill="#a9c58b" d="M22 3h5v2h4v2h3v2h-4V7h-5V5h-3z"/>
+  <path fill="#c85e96" d="M5 18h5v2h4v-2h5v2h3v3h2v6h-3v3h-3v3h-4v3h-4v-3H7v-3H4v-3H2v-6h1v-3h2z"/>
+  <path fill="#f2a0c2" d="M5 20h5v2h4v-2h5v2h2v2h1v4h-3v3h-3v3h-3v2h-1v-2H9v-3H6v-3H4v-4h1z"/>
+  <path fill="#dd80ad" d="M16 23h5v5h-2v3h-3v3h-3v2h-1v-2H9v-3h-2v-3h9z"/>
+  <path fill="#c85e96" d="M26 18h5v2h4v-2h5v2h2v3h2v6h-2v3h-3v3h-4v3h-4v-3h-3v-3h-3v-3h-2v-6h1v-3h2z"/>
+  <path fill="#f2a0c2" d="M26 20h5v2h4v-2h5v3h2v5h-2v3h-3v3h-3v2h-1v-2h-3v-3h-3v-3h-2v-5h1z"/>
+  <path fill="#dd80ad" d="M37 24h5v4h-2v3h-3v3h-3v2h-1v-2h-3v-3h-2v-3h9z"/>
+  <path fill="#ffe9ee" d="M6 23h2v5H6zM8 29h2v2H8zM35 22h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/>
+</svg>
