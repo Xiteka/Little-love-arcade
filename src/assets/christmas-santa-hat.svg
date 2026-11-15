@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 24" shape-rendering="crispEdges">
+  <title>Red pixel Santa hat with snowy trim</title>
+  <path fill="#28333b" d="M11 1h9v1h4v2h3v3h2v5h2v6h-6v-5h-3v-2h-2v5h1v7H2v-7h2v-4h2V8h2V4h3z"/>
+  <path fill="#b6383d" d="M12 3h8v1h4v2h2v3h1v3h-3v-2h-4v3h-1v4H5v-4h2V9h2V5h3z"/>
+  <path fill="#da6257" d="M12 3h7v2h-7v2H9v4H7v3H5v-2h2V8h2V5h3z"/>
+  <path fill="#862c32" d="M19 7h4v2h-3v4h-1v4H8v-2h9v-4h2z"/>
+  <path fill="#8ab9cb" d="M3 17h17v5H3zM26 13h4v4h-4z"/>
+  <path fill="#deeff0" d="M3 17h16v2H5v2H3zM26 12h3v3h-3zM25 14h2v2h-2z"/>
+</svg>

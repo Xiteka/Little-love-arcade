@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 20" shape-rendering="crispEdges">
+  <title>Recessed arcade prize collection hatch</title>
+  <!-- Stepped outer frame and its lower shadow. -->
+  <path fill="#32434e" d="M3 17h68v3H3z"/>
+  <path fill="#243038" d="M2 1h68v1h1v15h-1v2H2v-2H1V2h1z"/>
+  <path fill="#719caf" d="M3 3h66v13H3z"/>
+  <path fill="#b2e0ec" d="M3 2h66v1H3zM2 3h1v13H2z"/>
+  <!-- Deep opening, with a small hinged flap tucked along the top. -->
+  <path fill="#32434e" d="M5 4h62v11H5z"/>
+  <path fill="#202a31" d="M5 4h62v3H5zM5 7h2v8H5z"/>
+  <path fill="#476374" d="M7 12h58v3H7z"/>
+  <path fill="#5d8797" d="M7 5h58v3H7z"/>
+  <path fill="#8ab9cb" d="M8 5h56v1H8z"/>
+  <path fill="#32434e" d="M7 8h58v1H7z"/>
+  <!-- A solid catch ledge below the opening. -->
+  <path fill="#243038" d="M3 15h66v3H3z"/>
+  <path fill="#b2e0ec" d="M4 15h64v1H4z"/>
+  <path fill="#5d8797" d="M4 16h64v1H4z"/>
+</svg>

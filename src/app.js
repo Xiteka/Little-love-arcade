@@ -156,13 +156,16 @@ function specialDatesForDate(dateKey, customDates = normalizeSpecialDates(state?
 function renderMachineDate() {
   const now = new Date();
   const isBirthday = now.getMonth() === 10 && now.getDate() === 23;
+  const isChristmas = now.getMonth() === 11;
   document.body.classList.toggle('birthday-theme', isBirthday);
-  $('#machine-marquee-title').textContent = isBirthday ? 'HAPPY BIRTHDAY!' : 'THE LOVE MACHINE';
+  document.body.classList.toggle('christmas-theme', isChristmas);
+  $('#machine-marquee-title').textContent = isBirthday ? 'HAPPY BIRTHDAY!' : isChristmas ? 'MERRY CHRISTMAS!' : 'THE LOVE MACHINE';
   $('#machine-day-number').textContent = String(now.getDate());
   $('#machine-month-name').textContent = now.toLocaleDateString('en-US', {
     month: 'short'
   }).toUpperCase();
   const specialTitles = specialDatesForDate(localDateKey(now)).map(mark => mark.title);
+  if (isChristmas && specialTitles.length === 0) specialTitles.push('Christmas time ♡');
   const specialLabel = $('#machine-special-day');
   specialLabel.textContent = specialTitles.join(' · ');
   specialLabel.hidden = specialTitles.length === 0;

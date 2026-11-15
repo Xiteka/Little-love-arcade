@@ -818,7 +818,7 @@ h1 br::after {
 }
 
 /* Stini's annual November 23 party, using the same pixel grid as the prizes. */
-.birthday-hat {
+.prize-hat {
   display: none;
   position: absolute;
   background: url('assets/birthday-hat.svg') center / contain no-repeat;
@@ -826,11 +826,12 @@ h1 br::after {
   pointer-events: none;
 }
 
-.birthday-theme .birthday-hat {
+.birthday-theme .prize-hat,
+.christmas-theme .prize-hat {
   display: block;
 }
 
-.duck-party-hat {
+.duck-prize-hat {
   left: 42px;
   bottom: 102px;
   width: 30px;
@@ -838,7 +839,7 @@ h1 br::after {
   z-index: 1;
 }
 
-.snorlax-party-hat {
+.snorlax-prize-hat {
   left: 184px;
   bottom: 106px;
   width: 32px;
@@ -864,7 +865,8 @@ h1 br::after {
   background-color: #e3cfe8;
 }
 
-.birthday-theme .glass-label {
+.birthday-theme .glass-label,
+.christmas-theme .glass-label {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   align-items: center;
@@ -872,7 +874,8 @@ h1 br::after {
   padding: 0 6px;
 }
 
-.birthday-theme #machine-special-day {
+.birthday-theme #machine-special-day,
+.christmas-theme #machine-special-day {
   font-size: 10px;
   font-weight: 700;
   transform: none;
@@ -920,6 +923,117 @@ h1 br::after {
 
 .birthday-theme .b5 {
   filter: hue-rotate(280deg);
+}
+
+/* December's Christmas arcade returns to its usual look in January. */
+.christmas-theme {
+  --ink: #deeff0;
+  --muted: #a3c3ce;
+  --outline: #202a31;
+  --pink: #b6383d;
+  --border: #5d8797;
+  --paper: #32434e;
+  --lavender: #242e34;
+  --light: #b2e0ec;
+  --yellow: #eee39b;
+  background-color: #242e34;
+}
+
+.christmas-theme .machine {
+  --ink: #26333c;
+  background-color: #3a505e;
+  color: var(--ink);
+  box-shadow: inset 4px 4px #719caf, inset -4px -4px #283943, 4px 0 #263943, -4px 0 #8ab9cb, 0 8px #202a31, 8px 12px #19242a;
+}
+
+.christmas-theme .machine::before,
+.christmas-theme .machine::after {
+  background: repeating-linear-gradient(to bottom, #deeff0 0 16px, #b6383d 16px 32px);
+}
+
+.christmas-theme .marquee {
+  background-color: #242e34;
+  border-color: #8ab9cb;
+  color: #eee39b;
+  text-shadow: -2px 1px #b6383d;
+  box-shadow: 0 4px #263943;
+}
+
+.christmas-theme .glass {
+  background-color: #8ab9cb;
+  background-image: url('assets/glass-shine.svg'), repeating-linear-gradient(to right, transparent 0 62px, #5d8797 62px 64px), repeating-linear-gradient(to bottom, transparent 0 62px, #5d8797 62px 64px);
+  box-shadow: inset 4px 4px #b2e0ec, inset -4px -4px #5d8797;
+}
+
+.christmas-theme .floor {
+  background-color: #b2e0ec;
+  border-top-color: #deeff0;
+}
+
+.christmas-theme .glass::after {
+  content: '';
+  position: absolute;
+  inset: 64px 0 0;
+  background: url('assets/christmas-snow.svg') top center / 320px 176px no-repeat;
+  pointer-events: none;
+}
+
+.christmas-theme .rail::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  background: url('assets/christmas-lights.svg') top left / 160px 18px repeat-x;
+  pointer-events: none;
+}
+
+.christmas-theme .snorlax-prize-hat {
+  left: 174px;
+  bottom: 106px;
+  width: 54px;
+  height: 42px;
+  background-image: url('assets/christmas-santa-hat.svg');
+}
+
+.christmas-theme .duck-prize-hat {
+  left: 40px;
+  bottom: 102px;
+  width: 38px;
+  height: 42px;
+  background-image: url('assets/christmas-elf-hat.svg');
+}
+
+.christmas-theme .b1 {
+  background-image: url('assets/christmas-ornament.svg');
+}
+
+.christmas-theme .cherry-prize {
+  content: url('assets/christmas-tree.svg');
+}
+
+.christmas-theme .bomb-prize {
+  content: url('assets/christmas-present.svg');
+  width: 64px;
+  height: 64px;
+  bottom: 0;
+}
+
+.christmas-theme .b4 {
+  background-image: url('assets/christmas-present.svg');
+  filter: hue-rotate(155deg);
+}
+
+.christmas-theme .b5 {
+  background-image: url('assets/christmas-bell.svg');
+}
+
+.christmas-theme .b8 {
+  bottom: 50px;
+  width: 68px;
+  height: 80px;
+  background-image: url('assets/christmas-snowman.svg');
 }
 
 .floor {
@@ -2541,4 +2655,263 @@ input, textarea {
   * {
     scroll-behavior: auto !important;
   }
+}
+
+/* Christmas palette: winter charcoal, snow blue, candlelight, and deep red. */
+.christmas-theme :is(header, .recent-panel > .eyebrow) {
+  border-color: #5d8797;
+}
+
+.christmas-theme :is(.brand, h1, h2, .brand-small) {
+  color: #eee39b;
+  text-shadow: none;
+}
+
+.christmas-theme nav {
+  background: #32434e;
+  border-color: #719caf;
+  box-shadow: 2px 2px #172228;
+}
+
+.christmas-theme .nav.active {
+  background: #b2e0ec;
+  color: #242e34;
+  box-shadow: inset 0 -3px #719caf;
+}
+
+.christmas-theme .nav #count {
+  background: #b6383d;
+  color: #fff4b5;
+}
+
+.christmas-theme :is(.settings-button, .account-button:not(.is-signed-in), .dialog-close, .filter, .calendar-month-button) {
+  background: #476374;
+  color: #deeff0;
+  border-color: #8ab9cb;
+  box-shadow: 2px 2px #172228;
+}
+
+.christmas-theme :is(.auth-card, .profile-panel, .info-stat, .timer-panel, .calendar-panel, .calendar-day-panel, .recent-panel, .daily-wallet, .saved-reward, .toast) {
+  background: #32434e;
+  border-color: #719caf;
+  box-shadow: 4px 4px #172228;
+}
+
+.christmas-theme dialog {
+  background: #32434e;
+  border-color: #719caf;
+  box-shadow: 8px 8px #172228, inset 3px 3px #476374;
+}
+
+.christmas-theme dialog::backdrop {
+  background: #172228bd;
+}
+
+.christmas-theme :is(dialog p, .timer-panel > p:not(.timer-message), .timer-message, .saved-reward-details p, #collection-total, .fine, .text-button) {
+  color: #b2e0ec !important;
+}
+
+.christmas-theme :is(input, textarea) {
+  background: #deeff0;
+  border-color: #719caf;
+  color: #242e34;
+  box-shadow: inset 2px 2px #a3c3ce;
+}
+
+.christmas-theme :is(input, textarea):focus-visible {
+  outline-color: #eee39b;
+}
+
+.christmas-theme :is(.primary, .pixel-button, .grab, .recent-link) {
+  background: #eee39b;
+  color: #762b31;
+  border-color: #243038;
+  box-shadow: inset 2px 2px #fff4b5, 0 4px #243038;
+  filter: none;
+}
+
+.christmas-theme .danger-button {
+  background: #923036 !important;
+  color: #fff4b5 !important;
+  border-color: #243038 !important;
+  box-shadow: inset 2px 2px #c54a45, 0 4px #243038 !important;
+}
+
+.christmas-theme .filter.active {
+  background: #b6383d;
+  color: #fff4b5;
+}
+
+.christmas-theme :is(.auth-message, #password-message, #settings-error, #delete-data-message, .saved-reward-delete) {
+  color: #f0ba94;
+}
+
+.christmas-theme .console {
+  background: #8ab9cb;
+  box-shadow: inset 3px 3px #b2e0ec, 0 4px #243038;
+}
+
+.christmas-theme :is(.glass-label, #machine-special-day) {
+  color: #26333c;
+  text-shadow: 1px 1px #b2e0ec;
+}
+
+.christmas-theme .rail {
+  background: #719caf;
+  border-top-color: #deeff0;
+  border-bottom-color: #476374;
+}
+
+.christmas-theme .glass-spark {
+  color: #fff4b5;
+  text-shadow: 2px 2px #5d8797;
+}
+
+.christmas-theme .joystick {
+  background-image: url('assets/christmas-joystick.svg');
+}
+
+.christmas-theme .prize-chute {
+  background-image: url('assets/christmas-prize-chute.svg');
+}
+
+.christmas-theme .coin-entry {
+  background-image: url('assets/christmas-coin-entry.svg');
+}
+
+.christmas-theme :is(.brand-icon, .coupon-icon, .heart-charm, .profile-avatar, .empty > span, .legend-special) {
+  background-image: url('assets/christmas-heart.svg');
+}
+
+.christmas-theme :is(.heart-charm, .profile-avatar) {
+  background-color: #8ab9cb;
+  box-shadow: 2px 2px #243038;
+}
+
+.christmas-theme .ground-line {
+  background: #b2e0ec;
+  box-shadow: 0 2px #476374;
+}
+
+.christmas-theme .feet i {
+  background: #243038;
+}
+
+.christmas-theme .daily-piece-track i {
+  border-color: #476374;
+  background: #b2e0ec;
+  box-shadow: 1px 1px #719caf;
+}
+
+.christmas-theme .daily-piece-track i.earned {
+  background: #b6383d;
+  border-color: #762b31;
+  box-shadow: 0 0 5px #da6257;
+}
+
+.christmas-theme .daily-piece-track.complete i.earned {
+  background: #82bfa5;
+  border-color: #324e52;
+  box-shadow: 0 0 5px #82bfa5;
+}
+
+.christmas-theme .coupon,
+.christmas-theme .recent-coupon {
+  --ink: #26333c;
+  --muted: #476374;
+  --coupon-paper: #b2e0ec;
+  color: #26333c;
+  filter: drop-shadow(4px 4px #172228);
+}
+
+.christmas-theme .coupon:nth-child(3n+2) {
+  --coupon-paper: #eee39b;
+}
+
+.christmas-theme .coupon:nth-child(3n) {
+  --coupon-paper: #8ab9cb;
+}
+
+.christmas-theme :is(.coupon h2, .coupon p) {
+  color: #26333c;
+}
+
+.christmas-theme :is(.coupon-delete, .redeem-button, .coupon-quantity) {
+  background: #eee39b;
+  color: #762b31;
+  box-shadow: 2px 2px #476374;
+}
+
+.christmas-theme .recent-coupon {
+  background: #b2e0ec;
+  border-color: #719caf;
+  border-left-color: #b6383d;
+  box-shadow: none;
+}
+
+.christmas-theme .recent-status {
+  background: #82bfa5;
+}
+
+.christmas-theme .recent-status.used {
+  background: #eee39b;
+}
+
+.christmas-theme .calendar-day {
+  background: #476374;
+  color: #deeff0;
+}
+
+.christmas-theme .calendar-day.today {
+  border-color: #eee39b;
+}
+
+.christmas-theme .calendar-day.selected {
+  background: #b2e0ec;
+  color: #243038;
+}
+
+.christmas-theme :is(.calendar-day.coupon-date::before, .legend-coupon) {
+  background: #eee39b;
+}
+
+.christmas-theme .countdown {
+  background: #242e34;
+  color: #eee39b;
+  box-shadow: inset 0 0 0 3px #476374, 4px 4px #172228;
+}
+
+.christmas-theme footer {
+  color: #a3c3ce;
+}
+
+.christmas-theme .claw-head {
+  background: #8ab9cb;
+  border-color: #32434e;
+  box-shadow: inset 4px 0 #deeff0;
+}
+
+.christmas-theme .finger {
+  background: #32434e;
+}
+
+.christmas-theme .finger::after {
+  background: #8ab9cb;
+}
+
+.christmas-theme .cable {
+  border-color: #32434e;
+  background: repeating-linear-gradient(to bottom, #476374 0 4px, #b2e0ec 4px 6px);
+}
+
+.christmas-theme .calendar-open svg path:nth-child(2) {
+  fill: #deeff0;
+}
+
+.christmas-theme .calendar-open svg path:nth-child(3) {
+  fill: #b6383d;
+}
+
+.christmas-theme .calendar-open svg path:nth-child(4) {
+  fill: #32434e;
 }

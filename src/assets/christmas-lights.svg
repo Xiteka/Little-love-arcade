@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 18" shape-rendering="crispEdges">
+  <title>Pixel Christmas string lights</title>
+  <path fill="#324e52" d="M0 0h24v2h24v2h64V2h24V0h24v2h-24v2h-24v2H48V4H24V2H0z"/>
+  <path fill="#324e52" d="M12 2h4v4h-4zM44 4h4v4h-4zM76 6h4v4h-4zM108 4h4v4h-4zM140 2h4v4h-4z"/>
+  <path fill="#b6383d" d="M10 6h8v6h-2v2h-4v-2h-2zM106 8h8v6h-2v2h-4v-2h-2z"/>
+  <path fill="#eee39b" d="M42 8h8v6h-2v2h-4v-2h-2zM138 6h8v6h-2v2h-4v-2h-2z"/>
+  <path fill="#8ab9cb" d="M74 10h8v6h-2v2h-4v-2h-2z"/>
+  <path fill="#fff4b5" d="M12 6h2v4h-2zM44 8h2v4h-2zM76 10h2v4h-2zM108 8h2v4h-2zM140 6h2v4h-2z"/>
+</svg>

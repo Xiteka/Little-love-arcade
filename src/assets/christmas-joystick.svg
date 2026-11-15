@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <title>Pink pixel arcade joystick</title>
+  <!-- A single centered base, shaft, and round handle. -->
+  <path fill="#476374" d="M5 21h15v2H5z"/>
+  <path fill="#243038" d="M4 17h16v1h2v4h-2v1H4v-1H2v-4h2z"/>
+  <path fill="#719caf" d="M4 18h16v1h1v2H3v-2h1z"/>
+  <path fill="#b2e0ec" d="M5 18h14v1H5z"/>
+  <path fill="#476374" d="M4 20h16v1H4z"/>
+  <path fill="#243038" d="M9 16h6v1h2v2H7v-2h2z"/>
+  <path fill="#476374" d="M9 17h6v1H9z"/>
+  <!-- The shaft overlaps both the knob and its mounting collar. -->
+  <path fill="#243038" d="M10 9h4v9h-4z"/>
+  <path fill="#deeff0" d="M11 10h1v7h-1z"/>
+  <path fill="#8ab9cb" d="M12 10h1v7h-1z"/>
+  <path fill="#243038" d="M9 1h6v1h2v2h1v5h-1v2h-2v1H9v-1H7V9H6V4h1V2h2z"/>
+  <path fill="#b6383d" d="M9 3h6v1h1v5h-1v1H9V9H8V4h1z"/>
+  <path fill="#862c32" d="M15 4h1v5h-1v1H9V9h4V8h2z"/>
+  <path fill="#e9a28b" d="M9 3h4v1h-3v1H9v2H8V4h1z"/>
+</svg>

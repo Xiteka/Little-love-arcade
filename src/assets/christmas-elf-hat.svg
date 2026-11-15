@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 30" shape-rendering="crispEdges">
+  <title>Green pixel elf hat with red trim and a golden bell</title>
+  <path fill="#263b40" d="M10 2h9v2h4v3h2v6h-5V9h-3v5h-1v5h3v3h3v7H1v-7h2v-4h2v-6h2V6h3z"/>
+  <path fill="#3f6268" d="M11 4h8v2h3v2h1v4h-2V8h-5v5h-1v7H5v-3h1v-5h2V7h3z"/>
+  <path fill="#628d98" d="M11 4h6v2h-6v3H9v5H7v4H5v-6h3V7h3z"/>
+  <path fill="#324e52" d="M16 7h3v2h-2v5h-1v7h-6v-3h3v-6h2z"/>
+  <path fill="#923036" d="M2 23h4v-3h3v3h4v-3h3v3h5v5H2z"/>
+  <path fill="#d35548" d="M3 23h3v-2h2v4H3zM10 24h4v-3h2v5h-6z"/>
+  <path fill="#dfca7d" d="M21 11h5v2h1v5h-6v-1h-1v-4h1z"/>
+  <path fill="#fff4b5" d="M22 12h3v2h-2v2h-2v-3h1z"/>
+  <path fill="#ac793f" d="M24 14h3v4h-5v-2h2z"/>
+</svg>
