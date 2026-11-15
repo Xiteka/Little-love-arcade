@@ -848,21 +848,31 @@ h1 br::after {
 }
 
 .birthday-theme {
-  background-color: #d9c9e9;
+  --ink: #493756;
+  --muted: #655776;
+  --outline: #68617c;
+  --paper: #faf7ff;
+  --light: #f5faff;
+  background-color: #dce8f2;
 }
 
 .birthday-theme .machine {
-  background-color: #c695c1;
+  background-color: #d1b9ca;
+  box-shadow: inset 4px 4px #eadbe8, inset -4px -4px #ae9bb8, 4px 0 #a99bbc, -4px 0 #eadbe8, 0 8px #68617c, 8px 12px #adc0d2;
 }
 
 .birthday-theme .marquee {
-  background-color: #795887;
-  color: #fff0b3;
-  border-color: #f5c3de;
+  position: relative;
+  background-color: #b9aecb;
+  color: #493f58;
+  border-color: #eadfeb;
+  text-shadow: 1px 1px #eadfeb;
 }
 
 .birthday-theme .glass {
-  background-color: #e3cfe8;
+  background-color: #c8deed;
+  background-image: url('assets/glass-shine.svg'), repeating-linear-gradient(to right, transparent 0 62px, #a0b6cd 62px 64px), repeating-linear-gradient(to bottom, transparent 0 62px, #a0b6cd 62px 64px);
+  box-shadow: inset 4px 4px #f6fbff, inset -4px -4px #a0b6cd;
 }
 
 .birthday-theme .glass-label,
@@ -889,7 +899,8 @@ h1 br::after {
   content: '';
   position: absolute;
   inset: 64px 0 0;
-  background: url('assets/birthday-confetti.svg') top center / 320px 176px no-repeat;
+  background: url('assets/birthday-confetti.svg') top center / 320px 176px no-repeat,
+    url('assets/christmas-snow.svg') top center / 320px 176px no-repeat;
   pointer-events: none;
 }
 
@@ -2914,4 +2925,81 @@ input, textarea {
 
 .christmas-theme .calendar-open svg path:nth-child(4) {
   fill: #32434e;
+}
+
+/* A snowy November birthday with dusty pink and soft lavender surfaces. */
+.birthday-theme nav {
+  background: #c6bdd9;
+  color: #493f58;
+  box-shadow: 2px 2px #b9c6d8;
+}
+
+.birthday-theme .nav.active {
+  background: #fff9ff;
+  color: #493756;
+  box-shadow: inset 0 -3px #d6cbe4;
+}
+
+.birthday-theme :is(.settings-button, .account-button:not(.is-signed-in), .dialog-close, .filter, .calendar-month-button) {
+  background: #ece5f1;
+  color: #5d526b;
+  box-shadow: 2px 2px #a99bbc;
+}
+
+.birthday-theme :is(.auth-card, .profile-panel, .info-stat, .timer-panel, .calendar-panel, .calendar-day-panel, .recent-panel, .daily-wallet, .saved-reward) {
+  background: #ece5f1;
+  box-shadow: 4px 4px #b9c6d8;
+}
+
+.birthday-theme dialog {
+  background: #ece5f1;
+  box-shadow: 8px 8px #a99bbc, inset 4px 4px #ffffff;
+}
+
+.birthday-theme :is(.primary, .pixel-button, .grab) {
+  background: #e4b4cd;
+  color: #493756;
+  box-shadow: inset 2px 2px #fff0f8, 0 4px #a99bbc;
+}
+
+.birthday-theme .console {
+  background: #e9dce8;
+  box-shadow: inset 3px 3px #f8edf4, 0 4px #a99bbc;
+}
+
+.birthday-theme .heart-charm {
+  background-color: #e9dce8;
+}
+
+.birthday-theme .machine::before,
+.birthday-theme .machine::after {
+  background: repeating-linear-gradient(to bottom, #efbad6 0 32px, #fff9ff 32px 44px);
+}
+
+.birthday-theme .floor {
+  height: 16px;
+  background: #fafdff;
+  border: 0;
+  box-shadow: inset 0 -4px #c3d9e9;
+  clip-path: polygon(0 4px, 10% 4px, 10% 0, 20% 0, 20% 4px, 38% 4px, 38% 2px, 52% 2px, 52% 5px, 75% 5px, 75% 0, 85% 0, 85% 4px, 100% 4px, 100% 100%, 0 100%);
+}
+
+.birthday-theme .ground-line {
+  height: 14px;
+  background: #fafdff;
+  box-shadow: inset 0 -3px #b3cfe2, 0 2px #a0b6cd;
+  clip-path: polygon(0 6px, 8% 6px, 8% 3px, 17% 3px, 17% 6px, 29% 6px, 29% 0, 38% 0, 38% 4px, 66% 4px, 66% 1px, 77% 1px, 77% 5px, 91% 5px, 91% 2px, 100% 2px, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.birthday-theme .marquee::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 12px;
+  width: 82px;
+  height: 8px;
+  background: #fafdff;
+  clip-path: polygon(0 3px, 10px 3px, 10px 0, 30px 0, 30px 2px, 60px 2px, 60px 4px, 100% 4px, 100% 100%, 0 100%);
+  pointer-events: none;
 }
