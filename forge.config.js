@@ -23,7 +23,7 @@ module.exports = {
     download: {
       cacheRoot: process.env.electron_config_cache || path.join(__dirname, '.cache/electron')
     },
-    ignore: [/^\/tests(?:\/|$)/, /^\/build(?:\/|$)/, /^\/\.cache(?:\/|$)/, /^\/preview\.cjs$/, /^\/README\.md$/]
+    ignore: [/^\/tests(?:\/|$)/, /^\/build(?:\/|$)/, /^\/docs(?:\/|$)/, /^\/\.cache(?:\/|$)/, /^\/preview\.cjs$/, /^\/README\.md$/]
   },
   makers: [
     { name: '@electron-forge/maker-zip', platforms: ['darwin'] }

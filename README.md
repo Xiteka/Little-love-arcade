@@ -1,10 +1,22 @@
-# Little Love Arcade
+<p align="center">
+  <img src="src/assets/app-icon.svg" width="80" height="80" alt="Little Love Arcade pixel heart logo">
+</p>
 
-A tiny arcade for a very tiny person. ♡
+<h1 align="center">Little Love Arcade</h1>
+
+<p align="center">A tiny arcade for a very tiny person. ♡</p>
 
 A pixel art claw machine for collecting little moments together. Earn daily pieces,
 turn them into arcade coins, and use a coin to win a personal coupon. Built with
 Electron, HTML, CSS, and JavaScript, with optional Supabase sign-in and cloud saves.
+
+<p align="center">
+  <a href="docs/images/arcade.jpg">
+    <img src="docs/images/arcade.jpg" width="900" alt="Little Love Arcade desktop preview with the pixel claw machine, navigation, daily pieces, and recent coupons panel">
+  </a>
+</p>
+
+*A guest preview of the arcade. Click a picture to see it at full size.*
 
 ## What you can do
 
@@ -38,6 +50,19 @@ checks the date when it opens and every minute while it stays open.
 
 Opening the arcade on November 23 also grants **five bonus coins once per year**.
 The birthday bonus leaves daily pieces and the last daily claim date unchanged.
+
+<table>
+  <tr>
+    <th>Valentine's Day</th>
+    <th>Stini Birthday &lt;3</th>
+    <th>Christmas</th>
+  </tr>
+  <tr>
+    <td valign="top"><a href="docs/images/valentines.jpg"><img src="docs/images/valentines.jpg" width="260" alt="Valentine theme with a moonlit pastel sky, pink Snorlax, strawberry treats, Kirby, and a blue tiled platform"></a></td>
+    <td valign="top"><a href="docs/images/birthday.jpg"><img src="docs/images/birthday.jpg" width="260" alt="Snowy birthday theme with party hats, a cake, presents, and dusty pink and lavender colors"></a></td>
+    <td valign="top"><a href="docs/images/christmas.jpg"><img src="docs/images/christmas.jpg" width="260" alt="Christmas theme with Santa and elf hats, a tree, wrapped gifts, snow, and a dark winter palette"></a></td>
+  </tr>
+</table>
 
 ## Use the finished Mac app
 
@@ -164,6 +189,7 @@ database migration files.
 | `src/ArcadeStore.js` | Local data validation, daily pieces, coins, rewards, redemption, and coupon grouping. |
 | `src/supabase.js` | Authentication and cloud requests. |
 | `src/assets/` | Pixel SVG artwork and the bundled pixel font. |
+| `docs/images/` | Guest preview screenshots for this README. |
 | `tests/store.cjs` | Store behavior tests. |
 
 The bundled Press Start 2P font is covered by the
