@@ -1,91 +1,171 @@
-# Little Love Arcade — pixel-art desktop app
+# Little Love Arcade
 
-The purple, pixel-art version of the Electron claw machine. Rewards, your personal
-greeting, and coupons stay on your computer. Pixel sprites, the Press Start 2P
-font, and the game all load offline.
+A tiny arcade for a very tiny person. ♡
 
-## Open the finished Mac app
+A pixel art claw machine for collecting little moments together. Earn daily pieces,
+turn them into arcade coins, and use a coin to win a personal coupon. Built with
+Electron, HTML, CSS, and JavaScript, with optional Supabase sign-in and cloud saves.
 
-Unzip the Mac archive, then double-click **Little Love Arcade.app**. You can drag
-the app into your Applications folder or place it on your desktop. Node.js and
-a terminal are not required to use the packaged app.
+## What you can do
 
-The build targets Apple Silicon Macs (M1 or newer) running macOS 13 or newer. It is
-a local development build with ad-hoc signing, without an Apple Developer ID
-signature or notarization. Public distribution
-and automatic updates are separate release steps.
+- **Collect daily pieces:** claim one piece per local calendar day. Every four
+  collected pieces become one coin. Missing a day does not reset your pieces.
+- **Play the machine:** spend a coin to win a coupon from your saved rewards.
+- **Manage your coupons:** matching coupons stack together. Browse ready-to-use
+  and used coupons, redeem one copy at a time, or delete a coupon after confirming.
+  Used tickets have a visual tear.
+- **Create personal rewards:** enter the required minutes and title, with an
+  optional message. View, edit, and delete rewards in the reward collection.
+- **Use the timer:** redeem a timed coupon, then start or pause its countdown on
+  the Time page. The coupon's message stays visible there.
+- **Keep a calendar:** mark special dates and see which coupons were used on a
+  selected day.
+- **Personalize your profile:** choose a username and a picture from your device,
+  change your password, and view coupon counts and time totals.
+- **Save online:** sign in to sync supported data through Supabase, or use the
+  arcade locally as a guest. The app opens on the machine page.
 
-## Verification
+## Seasonal themes
 
-- The packaged app opens as a native Mac window and navigates to the coupon collection.
-- macOS code-signature verification passes for the app and its embedded frameworks.
-- All four existing coupon tests pass, covering selection, redemption, persistence,
-  corrupt data, and storage failures.
-- The ZIP was checked for corruption and verified to contain the final signed build.
+Themes follow the date on the device and return automatically each year. The app
+checks the date when it opens and every minute while it stays open.
 
-Automated Electron UI testing could not launch from the restricted shell. Native
-app startup and navigation were checked through the Mac UI; the full play-and-relaunch
-flow still needs a manual check.
+| Occasion | When | Theme |
+| --- | --- | --- |
+| Valentine's Day | February 14 | Pink and lavender clouds, a crescent moon and stars, a blue tiled platform, pink Snorlax holding a heart, a strawberry hat for the duck, and a full pile of Valentine treats. |
+| Stini Birthday <3 | November 23 | Party hats, birthday cake, presents, confetti, snowy details, and a soft dusty pink and lavender palette. |
+| Christmas | December 1–31 | Santa and elf hats, a Christmas tree, presents, ornaments, snow, and a charcoal, icy blue, gold, and red palette. Christmas is marked on December 24. |
 
-## Develop and rebuild
+Opening the arcade on November 23 also grants **five bonus coins once per year**.
+The birthday bonus leaves daily pieces and the last daily claim date unchanged.
 
-Use Node.js 22.13 or newer (an active LTS release is recommended) and npm 10.9 or newer.
+## Use the finished Mac app
+
+Unzip a packaged Mac build and open **Little Love Arcade.app**. You can move it
+into Applications. People using the packaged app do not need Node.js, npm, or
+Terminal.
+
+The default build targets Apple Silicon Macs. The current packaging configuration
+uses ad-hoc signing; Developer ID signing and notarization are separate release
+steps for public Mac distribution. Automatic app updates are not configured.
+
+Source changes appear when you run the development app. An existing packaged app
+must be rebuilt and replaced to include new changes.
+
+## Run the project
+
+Install **Node.js 22.13.0 or newer** and **npm 10.9.0 or newer**, then run:
 
 ```sh
+git clone https://github.com/Xiteka/Little-love-arcade.git
+cd Little-love-arcade
 npm ci
 npm start
 ```
 
-Commands:
+If you already have the project on your computer, open Terminal in that folder
+and use `npm start`. Run `npm ci` when installing the project or after its
+locked dependencies change.
 
-- `npm test` — verify coupon storage and redemption.
-- `npm run preview` — open the web version at http://127.0.0.1:4173.
-- `npm run package` — create an application for the current computer in `out/`.
-- `npm run make:mac` — create the Apple Silicon Mac app and ZIP in `out/`.
-- `npm run make -- --platform=darwin --arch=x64` — build for Intel Macs on macOS.
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Run the desktop app in Electron. |
+| `npm test` | Run the storage, daily piece, coin, birthday bonus, redemption, and coupon stacking tests. |
+| `npm run preview` | Serve a visual browser preview at `http://127.0.0.1:4173`. |
+| `npm run package` | Package the app for the current platform in `out/`. |
+| `npm run make:mac` | Build the Apple Silicon Mac app and ZIP archive. |
 
-The Electron shell is cross-platform. Windows and Linux installers require their
-own maker configuration and testing; they are not included in this first build.
+The lightweight browser preview currently does not serve `src/supabase.js`.
+Use `npm start` for sign-in and cloud features. Browser storage is separate
+from the desktop app's storage.
 
-## Files to edit
+## Build a Mac app to share
 
-- `main.cjs`: native window, application lifecycle, and storage location.
-- `forge.config.js`: app name and packaging.
-- `src/index.html`: pages and claw machine structure.
-- `src/style.css`: the complete visual design and claw animation.
-- `src/assets/`: pixel sprites and the bundled Press Start 2P font. Font license:
-  [SIL Open Font License](src/assets/OFL.txt).
-- `src/app.js`: play, settings, dialogs, and collection interactions.
-- `src/ArcadeStore.js`: reward selection and saved coupons.
+On macOS, run:
 
-After changing the design, run `npm start` to see it, then `npm run make:mac`
-to rebuild the installable copy. Editing source files does not change an already
-packaged app.
+```sh
+npm ci
+npm run make:mac
+```
 
-## Saved coupons
+The app is created in `out/Little Love Arcade-darwin-arm64/`. The shareable ZIP is
+created in `out/make/zip/darwin/arm64/`.
 
-Coupons and settings are saved locally in Electron's profile. On macOS the profile
-is `~/Library/Application Support/little-love-arcade/`. Keep this folder to retain
-your coupons when replacing the app with a newer build. Browser-preview storage
-is separate and is not automatically copied into the desktop app.
+For an Intel Mac build, run:
 
-For isolated testing, launch with `--user-data-dir=/absolute/path/to/test-profile`.
-Only one app instance runs for a given profile.
+```sh
+npm run make -- --platform=darwin --arch=x64
+```
 
-## Next: the pixel-art design
+Windows and Linux installers need additional maker configuration; this repository
+currently configures a Mac ZIP maker.
 
-The current machine is built from CSS shapes. A coherent pixel style would use:
+## Where data is saved
 
-1. A small, consistent color palette and a locally bundled pixel font.
-2. Stepped corners, solid outlines, and hard shadows on the machine and controls.
-3. Pixel-art capsules and claw parts, drawn on a consistent low-resolution grid.
-4. Matching tickets, dialogs, settings, and navigation.
-5. Discrete animation steps where appropriate, preserving reduced-motion support.
+Guest arcade data is stored locally. On macOS, development and packaged builds
+use the same Electron profile:
 
-For pixel image assets, use integer scale factors (2×, 3×, 4×) and
-`image-rendering: pixelated`. That property controls image scaling; it does not
-automatically turn the existing CSS shapes or text into pixel art.
+```text
+~/Library/Application Support/little-love-arcade/
+```
 
-References: [Electron packaging](https://www.electronjs.org/docs/latest/tutorial/tutorial-packaging),
-[Electron Forge configuration](https://www.electronforge.io/config/configuration),
-[image-rendering](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/image-rendering).
+Keep that folder when replacing the app if you want to retain its local data.
+For a separate development profile, run:
+
+```sh
+npm start -- --user-data-dir=/absolute/path/to/test-profile
+```
+
+When signed in, the app uses these Supabase locations:
+
+| Location | Saved data |
+| --- | --- |
+| Authentication | Sign-in account and session handling. |
+| `public.coupons` | Coupon IDs, owner IDs, titles, messages, creation and redemption dates, and timer state. |
+| Auth user metadata | Username, profile picture, custom calendar dates, daily pieces, coins, last claim date, and birthday bonus year. |
+
+Custom reward definitions remain local to the current installation. The app reads
+cloud data when you sign in and saves supported changes as you use it; it does not
+use a live realtime subscription. A future mobile app would need its own client
+connected to the same backend.
+
+Deleting an individual signed-in coupon also deletes its database row. Deleting
+arcade data clears the saved arcade progress and coupons; the sign-in account
+stays active.
+
+## Supabase configuration
+
+The current connection is configured in `src/supabase.js`, and the allowed network
+endpoint is listed in the Content Security Policy in `src/index.html`.
+
+To connect your own Supabase project:
+
+1. Enable email/password authentication.
+2. Configure the project URL and publishable key in `src/supabase.js`.
+3. Update the allowed Supabase endpoint in `src/index.html`.
+4. Create a `public.coupons` table with the fields used by `saveCoupons()` in
+   `src/supabase.js`, including the timer fields.
+5. Enable Row Level Security and policies for select, insert, update, and delete
+   so a signed-in user can access only rows where `user_id = auth.uid()`.
+
+The publishable key is client configuration. Secret or service-role keys must
+stay out of the app and repository. This repository does not currently include
+database migration files.
+
+## Project files
+
+| File | What it controls |
+| --- | --- |
+| `main.cjs` | Electron window, app lifecycle, and local profile location. |
+| `forge.config.js` | App packaging, icon, signing, and Mac ZIP maker. |
+| `src/index.html` | Pages, dialogs, navigation, and machine structure. |
+| `src/style.css` | Layout, colors, pixel styling, animations, and seasonal themes. |
+| `src/app.js` | Gameplay, timers, calendar, profiles, rewards, and date-based themes. |
+| `src/ArcadeStore.js` | Local data validation, daily pieces, coins, rewards, redemption, and coupon grouping. |
+| `src/supabase.js` | Authentication and cloud requests. |
+| `src/assets/` | Pixel SVG artwork and the bundled pixel font. |
+| `tests/store.cjs` | Store behavior tests. |
+
+The bundled Press Start 2P font is covered by the
+[SIL Open Font License](src/assets/OFL.txt). The project is currently marked
+`UNLICENSED` in `package.json`.
