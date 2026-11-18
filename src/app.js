@@ -17,7 +17,6 @@ let busy = false;
 let filter = 'all';
 let pendingId = null;
 let pendingDeleteId = null;
-let editingRewardIndex = null;
 let activeTimerId = null;
 let toastTimer;
 let timerInterval = null;
@@ -1246,118 +1245,70 @@ $('#timer-done').addEventListener('click', () => {
   renderCoupons();
 });
 
-function splitRewardTitle(title) {
-  const match = title.match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m)\s+(.+)$/i);
-  return match ? { minutes: match[1], title: match[3] } : { minutes: '', title };
-}
-
-function resetRewardForm() {
-  editingRewardIndex = null;
-  $('#settings-form').reset();
-  $('#reward-save').textContent = 'Add reward';
-  $('#reward-cancel').hidden = true;
-  $('#settings-error').textContent = '';
-}
-
-function renderSavedRewards() {
-  const list = $('#reward-list');
+function renderTodoTasks() {
+  const list = $('#todo-list');
   list.replaceChildren();
-  $('#reward-list-toggle').textContent = `See all rewards (${state.rewards.length})`;
+  const tasks = state.todoTasks || [];
+  $('#todo-empty').hidden = tasks.length > 0;
 
-  state.rewards.forEach((reward, index) => {
-    const card = element('article', 'saved-reward');
-    const details = element('div', 'saved-reward-details');
-    details.append(element('h3', '', reward.title));
-    if (reward.description) details.append(element('p', '', reward.description));
-
-    const actions = element('div', 'saved-reward-actions');
-    const edit = element('button', 'pixel-button', 'Edit');
-    edit.type = 'button';
-    edit.addEventListener('click', () => {
-      const fields = splitRewardTitle(reward.title);
-      editingRewardIndex = index;
-      $('#reward-minutes').value = fields.minutes;
-      $('#reward-title').value = fields.title;
-      $('#reward-message').value = reward.description;
-      $('#reward-save').textContent = 'Save changes';
-      $('#reward-cancel').hidden = false;
-      $('#settings-error').textContent = '';
-      $('#saved-rewards-dialog').close();
-      $('#settings-dialog').showModal();
-      $('#reward-title').focus();
+  tasks.forEach(task => {
+    const row = element('li', `todo-task${task.completed ? ' is-complete' : ''}`);
+    const label = element('label', 'todo-task-label');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task.completed;
+    checkbox.setAttribute('aria-label', `${task.completed ? 'Mark incomplete' : 'Mark complete'}: ${task.title}`);
+    checkbox.addEventListener('change', () => {
+      const todoTasks = tasks.map(item => item.id === task.id
+        ? { ...item, completed: checkbox.checked }
+        : item);
+      commit({ ...state, todoTasks });
+      renderTodoTasks();
     });
 
-    const remove = element('button', 'text-button saved-reward-delete', 'Delete');
+    const title = element('span', 'todo-task-title', task.title);
+    label.append(checkbox, title);
+
+    const remove = element('button', 'todo-task-remove', '×');
     remove.type = 'button';
+    remove.setAttribute('aria-label', `Remove task: ${task.title}`);
     remove.addEventListener('click', () => {
-      if (state.rewards.length === 1) {
-        $('#settings-error').textContent = 'Keep at least one reward in your arcade.';
-        return;
-      }
-      const rewards = state.rewards.filter((_, rewardIndex) => rewardIndex !== index);
-      try {
-        commit({ ...state, rewards });
-        if (editingRewardIndex === index) resetRewardForm();
-        else if (editingRewardIndex !== null && editingRewardIndex > index) editingRewardIndex -= 1;
-        renderSavedRewards();
-        toast('Reward removed from the machine.');
-      } catch {
-        $('#settings-error').textContent = 'Could not remove that reward. Please try again.';
-      }
+      commit({ ...state, todoTasks: tasks.filter(item => item.id !== task.id) });
+      renderTodoTasks();
+      toast('Task removed from your list.');
     });
 
-    actions.append(edit, remove);
-    card.append(details, actions);
-    list.append(card);
+    row.append(label, remove);
+    list.append(row);
   });
 }
 
 $('#settings-open').addEventListener('click', () => {
-  resetRewardForm();
-  renderSavedRewards();
+  $('#todo-form').reset();
+  $('#todo-error').textContent = '';
+  renderTodoTasks();
   $('#settings-dialog').showModal();
 });
 
-$('#reward-list-toggle').addEventListener('click', () => {
-  renderSavedRewards();
-  $('#settings-dialog').close();
-  $('#saved-rewards-dialog').showModal();
-});
-
-$('#reward-cancel').addEventListener('click', resetRewardForm);
-
-$('#settings-form').addEventListener('submit', event => {
+$('#todo-form').addEventListener('submit', event => {
   event.preventDefault();
-  const minutes = $('#reward-minutes').value.trim();
-  const title = $('#reward-title').value.trim();
-  const message = $('#reward-message').value.trim();
-  const reward = { title: `${minutes} min ${title}`, description: message };
-  if (reward.title.length > 90) {
-    $('#settings-error').textContent = 'Keep the title, including its minutes, under 90 characters.';
-    return;
-  }
-  if (editingRewardIndex === null && state.rewards.length >= 40) {
-    $('#settings-error').textContent = 'You can keep up to 40 rewards in the machine.';
+  const title = $('#todo-title').value.trim();
+  if (!title) return;
+  if ((state.todoTasks || []).length >= 40) {
+    $('#todo-error').textContent = 'You can keep up to 40 tasks in your list.';
     return;
   }
 
   try {
-    const wasEditing = editingRewardIndex !== null;
-    const rewards = [...state.rewards];
-    if (editingRewardIndex === null) rewards.push(reward);
-    else rewards[editingRewardIndex] = reward;
-    commit({ ...state, rewards });
-    resetRewardForm();
-    renderSavedRewards();
-    if (wasEditing) {
-      $('#settings-dialog').close();
-      $('#saved-rewards-dialog').showModal();
-      toast('Reward updated ♡');
-    } else {
-      toast('Reward added to the machine ♡');
-    }
+    const task = { id: crypto.randomUUID(), title, completed: false };
+    commit({ ...state, todoTasks: [...(state.todoTasks || []), task] });
+    $('#todo-form').reset();
+    $('#todo-error').textContent = '';
+    renderTodoTasks();
+    $('#todo-title').focus();
+    toast('Task added to your list ♡');
   } catch {
-    $('#settings-error').textContent = 'Could not save your changes. Please check local storage and try again.';
+    $('#todo-error').textContent = 'Could not save your task. Please try again.';
   }
 });
 

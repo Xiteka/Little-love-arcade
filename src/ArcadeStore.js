@@ -13,6 +13,7 @@
         description: 'Your favorite spot. My lap, all yours.'
       }
     ],
+    todoTasks: [],
     coupons: [],
     specialDates: [],
     dailyPieces: 0,
@@ -28,7 +29,8 @@
       typeof state.greeting !== 'string' ||
       !Array.isArray(state.rewards) ||
       !state.rewards.length ||
-      !Array.isArray(state.coupons)
+      !Array.isArray(state.coupons) ||
+      (state.todoTasks !== undefined && !Array.isArray(state.todoTasks))
     ) {
       throw new Error('Your saved arcade could not be read. No data has been overwritten.');
     }
@@ -71,7 +73,24 @@
       throw new Error('Invalid daily arcade progress. No data has been overwritten.');
     }
 
-    return { ...state, dailyPieces, arcadeCoins, lastDailyPieceDate, birthdayBonusYear };
+    const todoTasks = state.todoTasks ?? [];
+    const taskIds = new Set();
+    for (const task of todoTasks) {
+      if (
+        !task ||
+        typeof task.id !== 'string' ||
+        !task.id ||
+        taskIds.has(task.id) ||
+        typeof task.title !== 'string' ||
+        !task.title.trim() ||
+        typeof task.completed !== 'boolean'
+      ) {
+        throw new Error('Invalid saved to-do list. No data has been overwritten.');
+      }
+      taskIds.add(task.id);
+    }
+
+    return { ...state, todoTasks, dailyPieces, arcadeCoins, lastDailyPieceDate, birthdayBonusYear };
   }
 
   function read(storage) {

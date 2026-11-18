@@ -60,7 +60,7 @@
           <button
             class="settings-button"
             id="settings-open"
-            aria-label="Personalize your arcade"
+            aria-label="Open your to-do list"
           >
             ✿
           </button>
@@ -327,24 +327,17 @@
 
     <dialog id="settings-dialog">
       <button class="dialog-close" data-close="settings-dialog" aria-label="Close">×</button>
-      <span class="eyebrow">MAKE IT YOURS</span>
-      <h2>A personal little arcade.</h2>
-      <form id="settings-form">
-        <label>Minutes<input id="reward-minutes" type="number" min="1" max="9999" step="1" placeholder="e.g. 10" required></label>
-        <label>Title<input id="reward-title" type="text" maxlength="90" placeholder="e.g. Head massage" required></label>
-        <label>Message <span class="fine">Optional</span><textarea id="reward-message" rows="2" maxlength="240" placeholder="A little extra detail"></textarea></label>
-        <button class="primary" id="reward-save" type="submit">Add reward</button>
-        <button class="text-button" id="reward-cancel" type="button" hidden>Cancel editing</button>
-        <p id="settings-error" role="alert"></p>
+      <span class="eyebrow">LITTLE TO-DO LIST</span>
+      <form id="todo-form">
+        <label for="todo-title">Add a task</label>
+        <div class="todo-add-row">
+          <input id="todo-title" type="text" maxlength="100" placeholder="e.g. Make a cosy dinner" required>
+          <button class="primary" type="submit">Add</button>
+        </div>
+        <p id="todo-error" role="alert"></p>
       </form>
-      <button class="pixel-button reward-list-toggle" id="reward-list-toggle" type="button" aria-haspopup="dialog" aria-controls="saved-rewards-dialog">See all rewards</button>
-    </dialog>
-
-    <dialog id="saved-rewards-dialog" class="saved-rewards-dialog">
-      <button class="dialog-close" data-close="saved-rewards-dialog" aria-label="Close">×</button>
-      <span class="eyebrow">YOUR REWARD COLLECTION</span>
-      <h2>All your rewards</h2>
-      <div id="reward-list" class="settings-reward-list"></div>
+      <p id="todo-empty" class="todo-empty">Your little list is empty for now.</p>
+      <ul id="todo-list" class="todo-list" aria-label="To-do tasks"></ul>
     </dialog>
 
     <dialog id="password-dialog">

@@ -22,12 +22,12 @@ Electron, HTML, CSS, and JavaScript, with optional Supabase sign-in and cloud sa
 
 - **Collect daily pieces:** claim one piece per local calendar day. Every four
   collected pieces become one coin. Missing a day does not reset your pieces.
-- **Play the machine:** spend a coin to win a coupon from your saved rewards.
+- **Play the machine:** spend a coin to win a coupon picked by the machine.
 - **Manage your coupons:** matching coupons stack together. Browse ready-to-use
   and used coupons, redeem one copy at a time, or delete a coupon after confirming.
   Used tickets have a visual tear.
-- **Create personal rewards:** enter the required minutes and title, with an
-  optional message. View, edit, and delete rewards in the reward collection.
+- **Keep a to-do list:** add shared plans and check them off as you go. Reward
+  choices stay with the arcade machine.
 - **Use the timer:** redeem a timed coupon, then start or pause its countdown on
   the Time page. The coupon's message stays visible there.
 - **Keep a calendar:** mark special dates and see which coupons were used on a
@@ -149,8 +149,8 @@ When signed in, the app uses these Supabase locations:
 | `public.coupons` | Coupon IDs, owner IDs, titles, messages, creation and redemption dates, and timer state. |
 | Auth user metadata | Username, profile picture, custom calendar dates, daily pieces, coins, last claim date, and birthday bonus year. |
 
-Custom reward definitions remain local to the current installation. The app reads
-cloud data when you sign in and saves supported changes as you use it; it does not
+To-do tasks and reward definitions remain local to the current installation. The
+app reads cloud data when you sign in and saves supported changes as you use it; it does not
 use a live realtime subscription. A future mobile app would need its own client
 connected to the same backend.
 
