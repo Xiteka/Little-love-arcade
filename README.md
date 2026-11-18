@@ -23,6 +23,9 @@ Electron, HTML, CSS, and JavaScript, with optional Supabase sign-in and cloud sa
 - **Collect daily pieces:** claim one piece per local calendar day. Every four
   collected pieces become one coin. Missing a day does not reset your pieces.
 - **Play the machine:** spend a coin to win a coupon picked by the machine.
+- **Write a 15-minute wish:** redeem the “your choice” coupon and write what
+  you’d like to do together. The request is saved on that coupon and its timer
+  is set to 15 minutes.
 - **Manage your coupons:** matching coupons stack together. Browse ready-to-use
   and used coupons, redeem one copy at a time, or delete a coupon after confirming.
   Used tickets have a visual tear.

@@ -309,7 +309,12 @@
       <span class="eyebrow">TIME FOR SOMETHING LOVELY</span>
       <h2>Ready to use this one?</h2>
       <p id="redeem-name"></p>
-      <p>Show your person this ticket, then mark it used when you enjoy your reward.</p>
+      <p id="redeem-instructions">Show your person this ticket, then mark it used when you enjoy your reward.</p>
+      <div id="custom-request-field" hidden>
+        <label for="custom-request">What would you like to do together for 15 minutes?</label>
+        <textarea id="custom-request" rows="3" maxlength="240" placeholder="Write your little plan here…"></textarea>
+        <p id="custom-request-error" role="alert"></p>
+      </div>
       <button class="primary" id="confirm-redeem">Yes, redeem my coupon ♡</button>
       <button class="text-button" data-close="redeem-dialog">Save it for later</button>
     </dialog>

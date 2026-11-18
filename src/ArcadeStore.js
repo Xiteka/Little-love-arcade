@@ -11,6 +11,10 @@
       {
         title: '5 min lap pillow',
         description: 'Your favorite spot. My lap, all yours.'
+      },
+      {
+        title: '15 min your choice',
+        description: 'Write what you would like to do together when you redeem this coupon.'
       }
     ],
     todoTasks: [],
@@ -90,7 +94,14 @@
       taskIds.add(task.id);
     }
 
-    return { ...state, todoTasks, dailyPieces, arcadeCoins, lastDailyPieceDate, birthdayBonusYear };
+    const hasYourChoiceReward = state.rewards.some(reward =>
+      reward.title.trim().toLowerCase() === '15 min your choice'
+    );
+    const rewards = hasYourChoiceReward
+      ? state.rewards
+      : [...state.rewards, defaults().rewards.find(reward => reward.title === '15 min your choice')];
+
+    return { ...state, rewards, todoTasks, dailyPieces, arcadeCoins, lastDailyPieceDate, birthdayBonusYear };
   }
 
   function read(storage) {

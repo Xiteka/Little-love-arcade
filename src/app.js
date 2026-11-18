@@ -2,6 +2,8 @@ const $ = selector => document.querySelector(selector);
 const Store = window.ArcadeStore;
 const CLOUD_OWNER_KEY = 'little-love-arcade-cloud-owner';
 const GUEST_STATE_KEY = 'little-love-arcade-guest-state';
+const YOUR_CHOICE_REWARD_TITLE = '15 min your choice';
+const YOUR_CHOICE_REWARD_PROMPT = 'Write what you would like to do together when you redeem this coupon.';
 const recurringSpecialDates = [
   { id: 'annual-valentines-day', monthDay: '02-14', title: 'Valentine’s Day', recurring: true },
   { id: 'annual-white-day', monthDay: '03-14', title: 'White Day', recurring: true },
@@ -1033,10 +1035,20 @@ function renderCoupons() {
       const redeemButton = element('button', 'redeem-button', quantity > 1 ? 'Redeem 1 ↗' : 'Redeem ↗');
       redeemButton.addEventListener('click', () => {
         pendingId = coupon.id;
+        const isYourChoice = coupon.title.trim().toLowerCase() === YOUR_CHOICE_REWARD_TITLE;
         $('#redeem-name').textContent = quantity > 1
           ? `${coupon.title} · 1 of ${quantity} available`
           : coupon.title;
+        $('#redeem-instructions').textContent = isYourChoice
+          ? 'Add your idea below. It will be saved on this coupon.'
+          : 'Show your person this ticket, then mark it used when you enjoy your reward.';
+        $('#custom-request-field').hidden = !isYourChoice;
+        $('#custom-request').value = isYourChoice && coupon.description !== YOUR_CHOICE_REWARD_PROMPT
+          ? coupon.description
+          : '';
+        $('#custom-request-error').textContent = '';
         $('#redeem-dialog').showModal();
+        if (isYourChoice) $('#custom-request').focus();
       });
       actions.append(redeemButton, deleteButton);
       bottom.append(actions);
@@ -1061,7 +1073,15 @@ document.querySelectorAll('[data-filter]').forEach(button => {
 $('#confirm-redeem').addEventListener('click', () => {
   try {
     const coupon = state.coupons.find(item => item.id === pendingId);
-    const durationMs = coupon ? readCouponDuration(`${coupon.title} ${coupon.description}`) : null;
+    const isYourChoice = coupon?.title.trim().toLowerCase() === YOUR_CHOICE_REWARD_TITLE;
+    const customRequest = $('#custom-request').value.trim();
+    if (isYourChoice && !customRequest) {
+      $('#custom-request-error').textContent = 'Write what you would like to do together first.';
+      $('#custom-request').focus();
+      return;
+    }
+    const description = isYourChoice ? customRequest : coupon?.description || '';
+    const durationMs = coupon ? readCouponDuration(`${coupon.title} ${description}`) : null;
     const now = new Date();
     let redeemed = Store.redeem(state, pendingId, now.toISOString());
     redeemed = {
@@ -1070,6 +1090,7 @@ $('#confirm-redeem').addEventListener('click', () => {
       coupons: redeemed.coupons.map(item =>
         item.id === pendingId ? {
           ...item,
+          description,
           timerRemainingMs: durationMs,
           timerRunning: false,
           timerStartedAt: null,
