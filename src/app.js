@@ -811,7 +811,13 @@ $('#delete-coupon-dialog').addEventListener('close', () => {
 });
 
 document.querySelectorAll('[data-page]').forEach(button => {
-  button.addEventListener('click', () => navigate(button.dataset.page));
+  button.addEventListener('click', () => {
+    if (button.dataset.page === 'collection') {
+      filter = 'ready';
+      renderCoupons();
+    }
+    navigate(button.dataset.page);
+  });
 });
 
 $('.brand').addEventListener('click', event => {
@@ -819,7 +825,11 @@ $('.brand').addEventListener('click', event => {
   navigate('play');
 });
 
-$('#recent-view-all').addEventListener('click', () => navigate('collection'));
+$('#recent-view-all').addEventListener('click', () => {
+  filter = 'ready';
+  renderCoupons();
+  navigate('collection');
+});
 
 document.querySelectorAll('[data-close]').forEach(button => {
   button.addEventListener('click', () => {
