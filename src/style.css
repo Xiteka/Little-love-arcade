@@ -2435,7 +2435,7 @@ input, textarea {
   max-height: min(48vh, 360px);
   overflow-y: auto;
   margin: 12px 0 0;
-  padding: 2px 5px 6px 2px;
+  padding: 2px 0 6px;
   list-style: none;
 }
 
