@@ -3267,3 +3267,21 @@ input, textarea {
     height: 50px;
   }
 }
+
+body .sign-out-button {
+  background: #bd3852;
+  color: #fff9f8;
+  border-color: #79243c;
+  box-shadow: inset 3px 3px #e98294;
+  filter: drop-shadow(4px 4px 0 #79243c);
+}
+
+body .sign-out-button:hover:not(:disabled) {
+  background: #d34b63;
+  filter: drop-shadow(4px 4px 0 #79243c);
+}
+
+body .sign-out-button:active:not(:disabled) {
+  background: #a92d48;
+  filter: drop-shadow(2px 2px 0 #79243c);
+}
