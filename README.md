@@ -18,6 +18,10 @@ Electron, HTML, CSS, and JavaScript, with optional Supabase sign-in and cloud sa
 
 *A guest preview of the arcade. Click a picture to see it at full size.*
 
+Little Love Arcade can be used as a Mac app or run from the source code. Its
+guest mode works without an account; signing in adds cloud storage for coupons
+and supported profile information.
+
 ## What you can do
 
 - **Collect daily pieces:** claim one piece per local calendar day. Every four
@@ -39,6 +43,12 @@ Electron, HTML, CSS, and JavaScript, with optional Supabase sign-in and cloud sa
   change your password, and view coupon counts and time totals.
 - **Save online:** sign in to sync supported data through Supabase, or use the
   arcade locally as a guest. The app opens on the machine page.
+
+## Arcade rewards
+
+The machine starts with three possible rewards: **10 min head massage**,
+**5 min lap pillow**, and **15 min your choice**. Each coin selects one reward
+at random. Reward definitions can be changed in `src/ArcadeStore.js`.
 
 ## Seasonal themes
 
@@ -74,8 +84,9 @@ into Applications. People using the packaged app do not need Node.js, npm, or
 Terminal.
 
 The default build targets Apple Silicon Macs. The current packaging configuration
-uses ad-hoc signing; Developer ID signing and notarization are separate release
-steps for public Mac distribution. Automatic app updates are not configured.
+uses ad-hoc signing and is not notarized by Apple, so macOS may warn before
+opening it. Developer ID signing and notarization are separate release steps.
+Automatic app updates are not configured; install a newly built copy to update.
 
 Source changes appear when you run the development app. An existing packaged app
 must be rebuilt and replaced to include new changes.
@@ -178,7 +189,8 @@ To connect your own Supabase project:
 
 The publishable key is client configuration. Secret or service-role keys must
 stay out of the app and repository. This repository does not currently include
-database migration files.
+database migration files. Database access depends on the actual Supabase Row
+Level Security policies, which must be configured and verified in that project.
 
 ## Project files
 
